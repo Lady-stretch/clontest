@@ -400,9 +400,27 @@
       line-height: 1.1;
     }
 
+    .result-best {
+      margin-top: 4px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--purple-light);
+    }
+
     .result-meta {
       margin-top: 6px;
       font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .rule-note {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.28);
+      font-size: 11px;
+      line-height: 1.35;
       color: var(--text-muted);
     }
 
@@ -534,7 +552,7 @@
         <div class="rules-grid">
           <div class="rule-item"><strong>+5 бонусов</strong>Голова или сбитое ведро</div>
           <div class="rule-item"><strong>+3 бонуса</strong>Тело или рука снеговика</div>
-          <div class="rule-item"><strong>+1 бонус</strong>Шар на ёлку (попадание / рикошет)</div>
+          <div class="rule-item"><strong>+1 бонус</strong>Шар на ёлку (до 100 на каждую)</div>
           <div class="rule-item"><strong>7 сердечек</strong>Промах забирает одну жизнь</div>
         </div>
 
@@ -566,6 +584,7 @@
 
         <div class="result-score-box">
           <div class="result-score-value"><span id="finalScore">0</span> бонусов</div>
+          <div id="bestScoreDisplay" class="result-best">Лучший результат: 0 бонусов</div>
           <div id="finalMeta" class="result-meta">Попаданий: 0 · Промахов: 0 · Шаров на ёлках: 0</div>
         </div>
 
@@ -580,7 +599,8 @@
           <tbody id="priceTableBody"></tbody>
         </table>
 
-        <button id="copyVkBtn" class="btn btn-vk" type="button">📋 Скопировать результат для ВК</button>
+        <button id="copyVkBtn" class="btn btn-vk" type="button">📋 Скопировать лучший результат для ВК</button>
+        <div class="rule-note">Бонусы не суммируются: 1 лучший результат действует на 1 абонемент. Можно играть снова, чтобы улучшить счёт!</div>
         <div id="copyStatus" class="copy-status"></div>
         <button id="playAgainBtn" class="btn btn-primary" type="button">Сыграть ещё раз</button>
       </div>
@@ -596,14 +616,17 @@
       // =====================================================
       const CONFIG = {
         logoUrl: './favicon.png',
-        bgUrl: './bg-night.jpg',
+        bgUrl: './bg-night.jpg',               // ПК / горизонтальный фон 1:1
+        bgMobileUrl: './bg-night-mobile.jpg',  // Смартфон / вертикальный фон 9:16
         snowmanUrl: './snowman.png',
         bucketUrl: './bucket.png',
         dedMorozUrl: './ded-moroz.png',
 
         maxHearts: 7,
-        maxBonusHidden: 700, // Скрытый лимит (игроку не показывается)
-        reloadTime: 0.90,    // Секунды между бросками
+        maxBonusHidden: 700,     // Скрытый лимит (игроку не показывается)
+        maxOrnamentsPerTree: 100,// Максимум шаров на каждую из двух ёлок
+        mobileSpeedFactor: 0.90, // -10% скорости снеговика на вертикальном экране
+        reloadTime: 0.90,        // Секунды между бросками
         deadlineText: 'до 14 января',
         studioName: 'РЕСУРС',
 
@@ -642,6 +665,10 @@
             'Лови ответку!',
             'Получите, распишитесь!',
             'А вот и мой бросок!'
+          ],
+          treeFull: [
+            'Ёлка уже вся в шарах!',
+            'Больше не влезает — цельтесь в снеговика!'
           ]
         }
       };
@@ -673,13 +700,19 @@
       const copyStatus = document.getElementById('copyStatus');
 
       const finalScoreEl = document.getElementById('finalScore');
+      const bestScoreDisplayEl = document.getElementById('bestScoreDisplay');
       const finalMetaEl = document.getElementById('finalMeta');
       const priceTableBody = document.getElementById('priceTableBody');
 
-      // Загрузка сохранённого имени
+      // Загрузка сохранённого имени и лучшего результата
+      let bestScore = 0;
       try {
         const savedName = localStorage.getItem('resurs_snezhki_name');
         if (savedName) playerNameInput.value = savedName;
+        const savedBest = parseInt(localStorage.getItem('resurs_snezhki_best') || '0', 10);
+        if (!Number.isNaN(savedBest) && savedBest > 0) {
+          bestScore = Math.min(CONFIG.maxBonusHidden, savedBest);
+        }
       } catch (e) {}
 
       // =====================================================
@@ -813,6 +846,7 @@
       // =====================================================
       const assets = {
         bg: null,
+        bgMobile: null,
         snowman: null,
         bucket: null,
         dedMoroz: null
@@ -889,6 +923,7 @@
       }
 
       loadImage(CONFIG.bgUrl, (res) => { assets.bg = res; }, false);
+      loadImage(CONFIG.bgMobileUrl, (res) => { assets.bgMobile = res; }, false);
       loadImage(CONFIG.snowmanUrl, (res) => { assets.snowman = res; }, true);
       loadImage(CONFIG.bucketUrl, (res) => { assets.bucket = res; }, true);
       loadImage(CONFIG.dedMorozUrl, (res) => { assets.dedMoroz = res; }, true);
@@ -898,6 +933,7 @@
       // =====================================================
       let viewW = 0;
       let viewH = 0;
+      let isMobilePortrait = false;
       let sceneRect = { x: 0, y: 0, w: 0, h: 0 };
 
       let gameState = 'start'; // start | playing | paused | gameover
@@ -906,6 +942,8 @@
       let hitsCount = 0;
       let missesCount = 0;
       let ornamentsCount = 0;
+      let ornamentsLeftCount = 0;
+      let ornamentsRightCount = 0;
       let bgEasterHits = 0;
       let reloadTimer = 0;
       let shakeTime = 0;
@@ -941,7 +979,7 @@
 
       // Снеговик
       const snowman = {
-        nx: 0.5,       // нормализованные координаты в квадрате фона (0..1)
+        nx: 0.5,       // нормализованные координаты в прямоугольнике сцены (0..1)
         ny: 0.72,
         targetNx: 0.5,
         targetNy: 0.72,
@@ -983,33 +1021,78 @@
         text: ''
       };
 
-      // Шары на 2 передних ёлках (координаты в долях квадрата фона 1:1)
+      // Шары на 2 передних ёлках
       const ornaments = [];
       const ornamentColors = ['#fbbf24', '#f472b6', '#a78bfa', '#34d399', '#fb7185', '#60a5fa', '#f97316'];
 
-      // Зоны попадания в долях квадрата фона 1:1
-      const ZONES = {
+      // Зоны попадания для ПК (1:1 фон bg-night.jpg)
+      const ZONES_DESKTOP = {
         leftTree: { x1: 0.01, y1: 0.28, x2: 0.25, y2: 0.88 },
         rightTree: { x1: 0.75, y1: 0.36, x2: 0.99, y2: 0.88 },
         cabin: { x1: 0.14, y1: 0.22, x2: 0.56, y2: 0.55 },
         sleigh: { x1: 0.52, y1: 0.46, x2: 0.69, y2: 0.60 },
-        reindeer: { x1: 0.65, y1: 0.44, x2: 0.83, y2: 0.61 }
+        reindeer: { x1: 0.65, y1: 0.44, x2: 0.83, y2: 0.61 },
+        dedAnchor: { nx: 0.42, ny: 0.55 },
+        cabinBubble: { nx: 0.38, ny: 0.27 },
+        sleighBubble: { nx: 0.60, ny: 0.44 },
+        reindeerBubble: { nx: 0.74, ny: 0.42 }
       };
+
+      // Отдельные зоны попадания для вертикального мобильного фона 9:16 (bg-night-mobile.jpg)
+      const ZONES_MOBILE = {
+        leftTree: { x1: 0.00, y1: 0.42, x2: 0.29, y2: 0.86 },
+        rightTree: { x1: 0.71, y1: 0.44, x2: 1.00, y2: 0.86 },
+        cabin: { x1: 0.16, y1: 0.28, x2: 0.64, y2: 0.52 },
+        sleigh: { x1: 0.42, y1: 0.49, x2: 0.72, y2: 0.60 },
+        reindeer: { x1: 0.62, y1: 0.48, x2: 0.92, y2: 0.61 },
+        dedAnchor: { nx: 0.44, ny: 0.53 },
+        cabinBubble: { nx: 0.40, ny: 0.30 },
+        sleighBubble: { nx: 0.56, ny: 0.46 },
+        reindeerBubble: { nx: 0.76, ny: 0.45 }
+      };
+
+      function getActiveZones() {
+        return isMobilePortrait ? ZONES_MOBILE : ZONES_DESKTOP;
+      }
+
+      function getActiveBgImage() {
+        if (isMobilePortrait && assets.bgMobile) {
+          return assets.bgMobile;
+        }
+        return assets.bg;
+      }
 
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
         viewW = window.innerWidth;
         viewH = window.innerHeight;
+        isMobilePortrait = viewH > viewW;
+
         canvas.width = Math.floor(viewW * dpr);
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        // Background cover для квадратного фона 1:1
-        const size = Math.max(viewW, viewH);
-        sceneRect.w = size;
-        sceneRect.h = size;
-        sceneRect.x = (viewW - size) / 2;
-        sceneRect.y = (viewH - size) / 2;
+        if (isMobilePortrait) {
+          // Cover для вертикального фона 9:16
+          const targetRatio = 9 / 16;
+          const screenRatio = viewW / viewH;
+          if (screenRatio > targetRatio) {
+            sceneRect.w = viewW;
+            sceneRect.h = viewW / targetRatio;
+          } else {
+            sceneRect.h = viewH;
+            sceneRect.w = viewH * targetRatio;
+          }
+          sceneRect.x = (viewW - sceneRect.w) / 2;
+          sceneRect.y = (viewH - sceneRect.h) / 2;
+        } else {
+          // Cover для квадратного фона 1:1
+          const size = Math.max(viewW, viewH);
+          sceneRect.w = size;
+          sceneRect.h = size;
+          sceneRect.x = (viewW - size) / 2;
+          sceneRect.y = (viewH - size) / 2;
+        }
       }
       window.addEventListener('resize', resize);
       resize();
@@ -1076,7 +1159,16 @@
       }
 
       function attachOrnament(side, preferNx, preferNy) {
-        const tree = side === 'left' ? ZONES.leftTree : ZONES.rightTree;
+        const Z = getActiveZones();
+        const isLeft = side === 'left';
+        const currentCount = isLeft ? ornamentsLeftCount : ornamentsRightCount;
+
+        // Лимит: не больше 100 шаров на каждую ёлку
+        if (currentCount >= CONFIG.maxOrnamentsPerTree) {
+          return false;
+        }
+
+        const tree = isLeft ? Z.leftTree : Z.rightTree;
         let nx = preferNx;
         let ny = preferNy;
 
@@ -1091,15 +1183,21 @@
         ornaments.push({
           nx, ny,
           color: randomItem(ornamentColors),
-          r: 0.0085 + Math.random() * 0.0045,
+          r: (isMobilePortrait ? 0.011 : 0.0085) + Math.random() * 0.0045,
           phase: Math.random() * Math.PI * 2
         });
+
+        if (isLeft) ornamentsLeftCount++;
+        else ornamentsRightCount++;
+
         ornamentsCount = ornaments.length;
         updateHud();
         playSound('chime');
+        return true;
       }
 
       function triggerBgEasterEgg(kind, nx, ny) {
+        const Z = getActiveZones();
         bgEasterHits++;
         if (bgEasterHits % 3 === 0) {
           dedMoroz.visible = true;
@@ -1111,32 +1209,34 @@
 
         if (kind === 'cabin') {
           playSound('knock');
-          addSpeechBubble(0.38, 0.27, randomItem(CONFIG.phrases.cabin));
+          addSpeechBubble(Z.cabinBubble.nx, Z.cabinBubble.ny, randomItem(CONFIG.phrases.cabin));
         } else if (kind === 'reindeer') {
           playSound('bells');
-          addSpeechBubble(0.74, 0.42, randomItem(CONFIG.phrases.reindeer));
+          addSpeechBubble(Z.reindeerBubble.nx, Z.reindeerBubble.ny, randomItem(CONFIG.phrases.reindeer));
         } else if (kind === 'sleigh') {
           playSound('bells');
-          addSpeechBubble(0.60, 0.44, randomItem(CONFIG.phrases.sleigh));
+          addSpeechBubble(Z.sleighBubble.nx, Z.sleighBubble.ny, randomItem(CONFIG.phrases.sleigh));
         }
       }
 
       function pickNextSnowmanTarget() {
         // Держим снеговика в свободной снежной поляне с учётом видимой части экрана
-        const minNx = Math.max(0.24, toNormX(viewW * 0.18));
-        const maxNx = Math.min(0.76, toNormX(viewW * 0.82));
-        const minNy = Math.max(0.58, toNormY(viewH * 0.52));
-        const maxNy = Math.min(0.86, toNormY(viewH * 0.88));
+        const minNx = Math.max(isMobilePortrait ? 0.20 : 0.24, toNormX(viewW * 0.16));
+        const maxNx = Math.min(isMobilePortrait ? 0.80 : 0.76, toNormX(viewW * 0.84));
+        const minNy = Math.max(isMobilePortrait ? 0.61 : 0.58, toNormY(viewH * 0.54));
+        const maxNy = Math.min(isMobilePortrait ? 0.85 : 0.86, toNormY(viewH * 0.87));
 
         snowman.targetNx = minNx + Math.random() * Math.max(0.12, maxNx - minNx);
         snowman.targetNy = minNy + Math.random() * Math.max(0.08, maxNy - minNy);
-        snowman.speed = 0.20 + Math.random() * 0.18;
+        const baseSpeed = 0.20 + Math.random() * 0.18;
+        snowman.speed = isMobilePortrait ? baseSpeed * CONFIG.mobileSpeedFactor : baseSpeed;
       }
 
       function getSnowmanMetrics() {
         const depth = Math.max(0, Math.min(1, (snowman.ny - 0.55) / 0.35));
         const scale = 0.68 + depth * 0.46;
-        const h = sceneRect.h * 0.22 * scale;
+        const baseH = isMobilePortrait ? sceneRect.w * 0.34 : sceneRect.h * 0.22;
+        const h = baseH * scale;
         const w = h * 0.72;
         const x = toScreenX(snowman.nx);
         const y = toScreenY(snowman.ny) - snowman.jumpY;
@@ -1153,7 +1253,7 @@
           t: 0,
           duration: 0.55
         };
-        addSpeechBubble(snowman.nx, snowman.ny - 0.20, randomItem(CONFIG.phrases.counter), 1.8);
+        addSpeechBubble(snowman.nx, snowman.ny - 0.18, randomItem(CONFIG.phrases.counter), 1.8);
       }
 
       // =====================================================
@@ -1165,6 +1265,8 @@
         hitsCount = 0;
         missesCount = 0;
         ornamentsCount = 0;
+        ornamentsLeftCount = 0;
+        ornamentsRightCount = 0;
         bgEasterHits = 0;
         reloadTimer = 0;
         shakeTime = 0;
@@ -1181,7 +1283,7 @@
         dedMoroz.timer = 0;
 
         snowman.nx = 0.5;
-        snowman.ny = 0.74;
+        snowman.ny = isMobilePortrait ? 0.75 : 0.74;
         snowman.jumpY = 0;
         snowman.jumpVel = 0;
         snowman.bucketOff = false;
@@ -1210,12 +1312,22 @@
 
       function finishGame() {
         gameState = 'gameover';
+
+        if (score > bestScore) {
+          bestScore = score;
+          try {
+            localStorage.setItem('resurs_snezhki_best', String(bestScore));
+          } catch (e) {}
+        }
+
         finalScoreEl.textContent = String(score);
+        bestScoreDisplayEl.textContent = `Лучший результат: ${bestScore} бонусов`;
         finalMetaEl.textContent = `Попаданий: ${hitsCount} · Промахов: ${missesCount} · Шаров на ёлках: ${ornamentsCount}`;
 
+        const effectiveBonus = bestScore;
         priceTableBody.innerHTML = '';
         CONFIG.prices.forEach(item => {
-          const finalPrice = Math.max(0, item.price - score);
+          const finalPrice = Math.max(0, item.price - effectiveBonus);
           const tr = document.createElement('tr');
           tr.innerHTML = `
             <td>${item.classes} занятий</td>
@@ -1250,6 +1362,7 @@
       }
 
       function resolveSnowballHit(sb) {
+        const Z = getActiveZones();
         const tx = sb.targetX;
         const ty = sb.targetY;
         const nx = toNormX(tx);
@@ -1293,9 +1406,11 @@
             playSound('hit');
           }
 
-          // Рикошет шара на ближайшую ёлку
-          attachOrnament(nx < 0.5 ? 'left' : 'right');
-          addScore(1);
+          // Рикошет шара на ближайшую ёлку (если есть место)
+          const ricSide = nx < 0.5 ? 'left' : 'right';
+          if (attachOrnament(ricSide)) {
+            addScore(1);
+          }
 
           if (Math.random() < 0.24) triggerCounterAttack();
         } else if (distBody < m.w * 0.44 || distLeftArm < m.w * 0.26 || distRightArm < m.w * 0.26) {
@@ -1309,9 +1424,11 @@
           addFloatingText(tx, ty - 14, '+3', '#34d399', 22);
           playSound('hit');
 
-          // Рикошет на ёлку (+1)
-          attachOrnament(nx < 0.5 ? 'left' : 'right');
-          addScore(1);
+          // Рикошет на ёлку (+1, если есть место)
+          const ricSide = nx < 0.5 ? 'left' : 'right';
+          if (attachOrnament(ricSide)) {
+            addScore(1);
+          }
 
           if (Math.random() < 0.20) triggerCounterAttack();
         }
@@ -1322,33 +1439,41 @@
         }
 
         // Проверяем прямое попадание в две передние ёлки
-        if (isInZone(nx, ny, ZONES.leftTree)) {
-          attachOrnament('left', nx, ny);
-          addScore(1);
-          spawnParticles(tx, ty, '#fde68a', 10, 95);
-          addFloatingText(tx, ty - 12, '+1', '#a78bfa', 18);
+        if (isInZone(nx, ny, Z.leftTree)) {
+          if (attachOrnament('left', nx, ny)) {
+            addScore(1);
+            spawnParticles(tx, ty, '#fde68a', 10, 95);
+            addFloatingText(tx, ty - 12, '+1', '#a78bfa', 18);
+          } else {
+            spawnParticles(tx, ty, '#cbd5e1', 6, 65);
+            addSpeechBubble(nx, ny - 0.04, randomItem(CONFIG.phrases.treeFull), 2.0);
+          }
           return;
         }
-        if (isInZone(nx, ny, ZONES.rightTree)) {
-          attachOrnament('right', nx, ny);
-          addScore(1);
-          spawnParticles(tx, ty, '#fde68a', 10, 95);
-          addFloatingText(tx, ty - 12, '+1', '#a78bfa', 18);
+        if (isInZone(nx, ny, Z.rightTree)) {
+          if (attachOrnament('right', nx, ny)) {
+            addScore(1);
+            spawnParticles(tx, ty, '#fde68a', 10, 95);
+            addFloatingText(tx, ty - 12, '+1', '#a78bfa', 18);
+          } else {
+            spawnParticles(tx, ty, '#cbd5e1', 6, 65);
+            addSpeechBubble(nx, ny - 0.04, randomItem(CONFIG.phrases.treeFull), 2.0);
+          }
           return;
         }
 
         // Пасхалки на фоне (не отнимают жизнь, но веселят)
-        if (isInZone(nx, ny, ZONES.reindeer)) {
+        if (isInZone(nx, ny, Z.reindeer)) {
           spawnParticles(tx, ty, '#ffffff', 8, 80);
           triggerBgEasterEgg('reindeer', nx, ny);
           return;
         }
-        if (isInZone(nx, ny, ZONES.sleigh)) {
+        if (isInZone(nx, ny, Z.sleigh)) {
           spawnParticles(tx, ty, '#ffffff', 8, 80);
           triggerBgEasterEgg('sleigh', nx, ny);
           return;
         }
-        if (isInZone(nx, ny, ZONES.cabin)) {
+        if (isInZone(nx, ny, Z.cabin)) {
           spawnParticles(tx, ty, '#ffffff', 8, 80);
           triggerBgEasterEgg('cabin', nx, ny);
           return;
@@ -1403,7 +1528,8 @@
 
       copyVkBtn.addEventListener('click', () => {
         const name = (playerNameInput.value.trim() || 'Гость');
-        const text = `Привет! Я (${name}) сыграл(а) в «Новогодние Снежки» от студии ${CONFIG.studioName} и набрал(а) ${score} бонусов (попаданий: ${hitsCount}, шаров на ёлках: ${ornamentsCount}). Прошу начислить бонусы на абонемент (${CONFIG.deadlineText})!`;
+        const bonusToSend = Math.max(score, bestScore);
+        const text = `Привет! Я (${name}) сыграл(а) в «Новогодние Снежки» от студии ${CONFIG.studioName}. Мой лучший результат: ${bonusToSend} бонусов (последний раунд: ${score}, попаданий: ${hitsCount}, шаров на ёлках: ${ornamentsCount}). Прошу применить бонусы на 1 абонемент (бонусы не суммируются, ${CONFIG.deadlineText})!`;
 
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
@@ -1524,9 +1650,10 @@
 
       function drawDedMoroz(time) {
         if (!dedMoroz.visible) return;
-        const x = toScreenX(0.42);
-        const y = toScreenY(0.55);
-        const h = sceneRect.h * 0.20;
+        const Z = getActiveZones();
+        const x = toScreenX(Z.dedAnchor.nx);
+        const y = toScreenY(Z.dedAnchor.ny);
+        const h = (isMobilePortrait ? sceneRect.w * 0.30 : sceneRect.h * 0.20);
 
         ctx.save();
         if (assets.dedMoroz) {
@@ -1786,9 +1913,10 @@
           ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
         }
 
-        // 1. Фон
-        if (assets.bg) {
-          ctx.drawImage(assets.bg, sceneRect.x, sceneRect.y, sceneRect.w, sceneRect.h);
+        // 1. Фон (автовыбор ПК 1:1 или Смартфон 9:16)
+        const activeBg = getActiveBgImage();
+        if (activeBg) {
+          ctx.drawImage(activeBg, sceneRect.x, sceneRect.y, sceneRect.w, sceneRect.h);
         } else {
           drawFallbackBackground();
         }
