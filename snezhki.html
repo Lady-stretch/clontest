@@ -3,23 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>РЕСУРС · Снежки</title>
-  <link rel="icon" type="image/png" href="favicon.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <title>РЕСУРС · Новогодние Снежки</title>
+  <link rel="icon" type="image/png" href="./favicon.png" />
   <style>
     :root {
-      --indigo-bg: #0c0820;
-      --violet: #6d28d9;
-      --lavender: #c4b5fd;
-      --gold: #f59e0b;
+      --bg-dark: #140f24;
+      --purple-main: #7c3aed;
+      --purple-light: #a78bfa;
+      --purple-glow: rgba(167, 139, 250, 0.45);
+      --glass-bg: rgba(20, 15, 36, 0.72);
+      --glass-border: rgba(196, 181, 253, 0.28);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
+      --accent-gold: #fbbf24;
+      --danger: #fb7185;
+      --success: #34d399;
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     html, body {
@@ -28,2042 +32,1935 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: var(--indigo-bg);
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      color: #f8fafc;
-      user-select: none;
-      touch-action: none;
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
     }
 
-    #game-canvas {
-      display: block;
+    #game-container {
+      position: relative;
       width: 100%;
       height: 100%;
-      touch-action: none;
-      cursor: none;
-    }
-
-    body.modal-open #game-canvas,
-    body.is-touch #game-canvas {
-      cursor: default;
-    }
-
-    /* Оптический прицел (только для десктопа) */
-    #reticle {
-      position: fixed;
-      left: 50%;
-      top: 50%;
-      width: 68px;
-      height: 68px;
-      transform: translate(-50%, -50%);
-      pointer-events: none;
-      z-index: 16;
-      transition: opacity 0.15s ease;
-    }
-
-    body.modal-open #reticle,
-    body.is-touch #reticle {
-      opacity: 0 !important;
-    }
-
-    #reticle.pulse {
-      animation: cdPulse 0.18s ease;
-    }
-
-    @keyframes cdPulse {
-      0%, 100% { transform: translate(-50%, -50%) scale(1); }
-      50% { transform: translate(-50%, -50%) scale(1.16); }
-    }
-
-    /* Вспышка в точке касания (смартфоны) */
-    .tap-ring {
-      position: fixed;
-      width: 58px;
-      height: 58px;
-      border-radius: 50%;
-      border: 3px solid #c4b5fd;
-      transform: translate(-50%, -50%) scale(0.35);
-      pointer-events: none;
-      z-index: 15;
-      animation: tapPop 0.42s ease-out forwards;
-    }
-
-    @keyframes tapPop {
-      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
-      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
-    }
-
-    /* Полоска перезарядки для смартфонов */
-    #mobile-cd-wrap {
-      position: fixed;
-      bottom: 42px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 15;
-      width: 132px;
-      height: 7px;
-      border-radius: 999px;
-      background: rgba(15, 10, 36, 0.72);
-      border: 1px solid rgba(196, 181, 253, 0.4);
-      overflow: hidden;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.15s ease;
-    }
-
-    #mobile-cd-wrap.active { opacity: 1; }
-
-    #mobile-cd-bar {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #8b5cf6, #f59e0b);
-      border-radius: 999px;
-      transition: width 0.05s linear;
-    }
-
-    .glass-hud {
-      background: rgba(18, 12, 42, 0.74);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(196, 181, 253, 0.28);
-      box-shadow: 0 10px 28px rgba(4, 2, 16, 0.48);
-    }
-
-    .tip-badge {
-      position: fixed;
-      bottom: 12px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 11;
-      pointer-events: none;
-      background: rgba(18, 12, 42, 0.74);
-      border: 1px solid rgba(196, 181, 253, 0.28);
-      backdrop-filter: blur(8px);
-      border-radius: 999px;
-      padding: 5px 14px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: #f1f5f9;
-      white-space: nowrap;
-      max-width: calc(100vw - 20px);
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
-      background: rgba(8, 5, 22, 0.68);
+      background: radial-gradient(circle at 50% 30%, #2d1b54 0%, #110c21 100%);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* HUD */
+    .hud-top {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 6px 14px 6px 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-brand img {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      display: block;
+    }
+
+    .hud-brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .hud-brand-title {
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #fff;
+    }
+
+    .hud-brand-sub {
+      font-size: 10px;
+      color: var(--purple-light);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .hud-stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .hud-bonus {
+      color: var(--accent-gold);
+    }
+
+    .hud-hearts {
+      color: var(--danger);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(124, 58, 237, 0.55);
+      transform: scale(1.06);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Нижняя панель перезарядки */
+    .reload-bar-wrap {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--glass-bg);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0;
       transition: opacity 0.2s ease;
     }
 
-    .modal-backdrop.hidden {
-      opacity: 0;
-      pointer-events: none;
+    .reload-bar-wrap.active {
+      opacity: 1;
     }
 
-    .modal-card {
+    .reload-track {
+      width: 110px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .reload-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #a78bfa, #34d399);
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+
+    .reload-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--purple-light);
+      white-space: nowrap;
+    }
+
+    /* Оверлеи (Старт / Финал / Пауза) */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 8, 24, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 30;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
       width: 100%;
       max-width: 470px;
       max-height: 92vh;
       overflow-y: auto;
-      background: rgba(255, 255, 255, 0.97);
-      color: #1e1b4b;
-      border: 1.5px solid #ddd6fe;
-      border-radius: 26px;
-      padding: 20px 18px 16px;
-      box-shadow: 0 24px 64px rgba(5, 2, 18, 0.6);
+      background: linear-gradient(160deg, rgba(35, 23, 66, 0.96), rgba(18, 12, 36, 0.98));
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 36px rgba(124, 58, 237, 0.25);
+      text-align: center;
     }
 
-    .drop-zone {
-      border: 1.5px dashed #a78bfa;
-      background: #f5f3ff;
-      border-radius: 14px;
-      padding: 10px 12px;
-      transition: border-color 0.15s ease, background 0.15s ease;
-    }
-    .drop-zone.dragover {
-      border-color: #6d28d9;
-      background: #ede9fe;
+    .card-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #fff;
+      border: 3px solid var(--purple-light);
+      margin: 0 auto 10px;
+      display: block;
+      box-shadow: 0 0 24px var(--purple-glow);
     }
 
-    #toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 70;
-      background: #1e1b4b;
-      color: #ffffff;
-      border: 1px solid #a855f7;
+    .card h1 {
+      margin: 0 0 6px;
+      font-size: 24px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff, #ddd6fe, #fbbf24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card-sub {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .deadline-badge {
+      display: inline-block;
+      margin-bottom: 14px;
+      padding: 4px 12px;
       border-radius: 999px;
-      padding: 9px 18px;
-      font-size: 12.5px;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      color: var(--accent-gold);
+      font-size: 12px;
       font-weight: 700;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-      white-space: nowrap;
     }
-    #toast.show { opacity: 1; }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+      text-align: left;
+    }
+
+    .rule-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(196, 181, 253, 0.16);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.3;
+    }
+
+    .rule-item strong {
+      color: var(--accent-gold);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .name-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .name-group label {
+      display: block;
+      font-size: 12px;
+      color: var(--purple-light);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .name-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(196, 181, 253, 0.35);
+      background: rgba(15, 10, 29, 0.85);
+      color: #fff;
+      font-size: 15px;
+      outline: none;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .name-input:focus {
+      border-color: var(--purple-light);
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.25);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.45);
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-vk {
+      background: linear-gradient(135deg, #0077ff, #0055cc);
+      color: #fff;
+      margin-top: 10px;
+      box-shadow: 0 8px 20px rgba(0, 119, 255, 0.35);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      margin-top: 8px;
+      border: 1px solid rgba(196, 181, 253, 0.28);
+    }
+
+    .result-score-box {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .result-score-value {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--accent-gold);
+      line-height: 1.1;
+    }
+
+    .result-meta {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .price-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    .price-table th, .price-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(196, 181, 253, 0.14);
+    }
+
+    .price-table th {
+      color: var(--purple-light);
+      font-weight: 700;
+    }
+
+    .price-old {
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .price-new {
+      color: var(--success);
+      font-weight: 800;
+    }
+
+    .copy-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--success);
+      min-height: 16px;
+      font-weight: 600;
+    }
+
+    @media (max-width: 520px) {
+      .hud-top {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 6px;
+      }
+      .hud-brand {
+        padding: 4px 10px 4px 4px;
+      }
+      .hud-brand img {
+        width: 26px;
+        height: 26px;
+      }
+      .hud-brand-sub {
+        display: none;
+      }
+      .hud-stats {
+        padding: 6px 10px;
+        font-size: 12px;
+        gap: 8px;
+      }
+      .icon-btn {
+        width: 34px;
+        height: 34px;
+        font-size: 14px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .rules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
-<body class="modal-open">
-  <canvas id="game-canvas"></canvas>
+<body>
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
 
-  <!-- Оптический прицел (десктоп) -->
-  <div id="reticle" aria-hidden="true">
-    <svg viewBox="0 0 68 68" class="w-full h-full">
-      <circle cx="34" cy="34" r="26" fill="none" stroke="rgba(196,181,253,0.28)" stroke-width="3.5" />
-      <circle id="reticle-arc" cx="34" cy="34" r="26" fill="none" stroke="#f59e0b" stroke-width="3.5"
-              stroke-linecap="round" stroke-dasharray="163.36" stroke-dashoffset="0"
-              transform="rotate(-90 34 34)" />
-      <circle cx="34" cy="34" r="18" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="1.3" />
-      <line x1="34" y1="6" x2="34" y2="14" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" />
-      <line x1="34" y1="54" x2="34" y2="62" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" />
-      <line x1="6" y1="34" x2="14" y2="34" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" />
-      <line x1="54" y1="34" x2="62" y2="34" stroke="#c4b5fd" stroke-width="1.8" stroke-linecap="round" />
-      <circle cx="34" cy="34" r="2.5" fill="#ffffff" />
-    </svg>
-  </div>
+    <!-- Верхний HUD -->
+    <div class="hud-top">
+      <div class="hud-brand">
+        <img id="hudLogo" src="./favicon.png" alt="РЕСУРС" onerror="this.style.display='none'" />
+        <div class="hud-brand-text">
+          <span class="hud-brand-title">РЕСУРС</span>
+          <span class="hud-brand-sub">студия растяжки</span>
+        </div>
+      </div>
 
-  <!-- Компактный верхний HUD -->
-  <div class="fixed top-2 left-2 right-2 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-    <!-- Логотип -->
-    <div id="hud-logo-wrap" class="glass-hud pointer-events-auto rounded-2xl px-3 py-1.5 flex items-center gap-2">
-      <svg id="hud-logo-svg" class="w-7 h-7 rounded-lg shrink-0" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="resGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#4b2382" />
-            <stop offset="100%" stop-color="#a855f7" />
-          </linearGradient>
-        </defs>
-        <rect width="64" height="64" rx="16" fill="url(#resGrad)" />
-        <path d="M18 44 C18 28, 28 20, 42 20 C36 28, 28 32, 20 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" />
-        <path d="M46 20 C46 36, 36 44, 22 44 C28 36, 36 32, 44 30" fill="none" stroke="#e9d5ff" stroke-width="5" stroke-linecap="round" />
-      </svg>
-      <div class="leading-tight">
-        <div class="text-xs font-black tracking-wide text-white">РЕСУРС</div>
-        <div id="hud-player-sub" class="text-[10px] font-semibold text-purple-200">Акция до 14 января</div>
+      <div class="hud-stats">
+        <div class="hud-stat hud-bonus" title="Ваши бонусы">
+          <span>✨</span>
+          <span id="scoreDisplay">0</span>
+        </div>
+        <div class="hud-stat hud-hearts" title="Осталось жизней">
+          <span>❤️</span>
+          <span id="heartsDisplay">7</span>
+        </div>
+        <div class="hud-stat" title="Шары на ёлках">
+          <span>🎄</span>
+          <span id="ornamentsDisplay">0</span>
+        </div>
+      </div>
+
+      <div class="hud-controls">
+        <button id="soundBtn" class="icon-btn" type="button" title="Звук">🔊</button>
+        <button id="pauseBtn" class="icon-btn" type="button" title="Пауза">⏸</button>
       </div>
     </div>
 
-    <!-- Бонусы (без лимита), сердечки, шары -->
-    <div class="glass-hud pointer-events-auto rounded-2xl px-3 py-1.5 flex items-center gap-3 text-xs font-extrabold">
-      <span id="hud-bonus" class="text-amber-300 whitespace-nowrap">Бонусы: 0</span>
-      <span id="hud-hearts" class="text-rose-400 whitespace-nowrap">❤️ 7</span>
-      <span id="hud-trees" class="text-emerald-300 whitespace-nowrap">🎄 0</span>
+    <!-- Индикатор перезарядки -->
+    <div id="reloadWrap" class="reload-bar-wrap">
+      <span class="reload-label">Снежок...</span>
+      <div class="reload-track">
+        <div id="reloadFill" class="reload-fill"></div>
+      </div>
     </div>
 
-    <!-- Кнопки -->
-    <div class="pointer-events-auto flex items-center gap-1.5">
-      <button id="btn-sound" class="glass-hud w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold hover:border-purple-400 active:scale-95 transition" title="Звук">🔊</button>
-      <button id="btn-pause" class="glass-hud w-9 h-9 rounded-xl flex items-center justify-center text-sm font-bold hover:border-purple-400 active:scale-95 transition" title="Пауза">⏸</button>
-      <button id="btn-assets" class="glass-hud h-9 px-2.5 rounded-xl flex items-center gap-1 text-xs font-bold hover:border-purple-400 active:scale-95 transition" title="Фон и спрайты">
-        <span>🖼️</span><span class="hidden sm:inline">Фон и спрайты</span>
-      </button>
+    <!-- Стартовый экран -->
+    <div id="startOverlay" class="overlay">
+      <div class="card">
+        <img class="card-logo" src="./favicon.png" alt="РЕСУРС" onerror="this.style.display='none'" />
+        <h1>Новогодние Снежки</h1>
+        <p class="card-sub">
+          Попадайте в шустрого снеговика, сбивайте ведро, наряжайте ёлки отскоками и забирайте бонусы на абонемент студии «РЕСУРС».
+        </p>
+        <div class="deadline-badge">🎄 Акция действует до 14 января</div>
+
+        <div class="rules-grid">
+          <div class="rule-item"><strong>+5 бонусов</strong>Голова или сбитое ведро</div>
+          <div class="rule-item"><strong>+3 бонуса</strong>Тело или рука снеговика</div>
+          <div class="rule-item"><strong>+1 бонус</strong>Шар на ёлку (попадание / рикошет)</div>
+          <div class="rule-item"><strong>7 сердечек</strong>Промах забирает одну жизнь</div>
+        </div>
+
+        <div class="name-group">
+          <label for="playerNameInput">Ваше имя (для отправки результата в ВК)</label>
+          <input id="playerNameInput" class="name-input" type="text" maxlength="32" placeholder="Например, Светлана" />
+        </div>
+
+        <button id="startBtn" class="btn btn-primary" type="button">Играть!</button>
+      </div>
     </div>
-  </div>
 
-  <!-- Подсказка внизу -->
-  <div id="tip-badge" class="tip-badge">
-    🪣 Голова/ведро +5 · ⛄ Тело/рука +3 · 🎄 Ёлка +1 · 🦌 Сани и изба — сюрприз!
-  </div>
-
-  <!-- Полоска перезарядки (смартфоны) -->
-  <div id="mobile-cd-wrap" aria-hidden="true">
-    <div id="mobile-cd-bar"></div>
-  </div>
-
-  <!-- Стартовое окно -->
-  <div id="start-overlay" class="modal-backdrop">
-    <div class="modal-card text-center">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-[11px] font-extrabold mb-2">
-        ❄️ РЕСУРС · Акция до 14 января
+    <!-- Экран паузы -->
+    <div id="pauseOverlay" class="overlay hidden">
+      <div class="card">
+        <h1>Пауза</h1>
+        <p class="card-sub">Отдохните и продолжайте охоту за бонусами!</p>
+        <button id="resumeBtn" class="btn btn-primary" type="button">Продолжить</button>
+        <button id="restartFromPauseBtn" class="btn btn-secondary" type="button">Начать заново</button>
       </div>
-      <h1 class="text-2xl font-black text-[#4b2382] tracking-tight mb-1">Снежки с Дедом Морозом</h1>
-      <p class="text-xs text-gray-600 mb-3 leading-relaxed">
-        У вас <b>7 сердечек</b>. Сбивайте ведро со снеговика, наряжайте две передние ели и не разбудите Деда Мороза в избе!
-      </p>
-
-      <div class="grid grid-cols-3 gap-2 mb-3 text-[11px]">
-        <div class="bg-purple-50 border border-purple-200 rounded-xl p-2">
-          <div class="text-sm font-black text-[#6d28d9]">+5</div>
-          <div class="text-gray-600">Голова / ведро</div>
-        </div>
-        <div class="bg-purple-50 border border-purple-200 rounded-xl p-2">
-          <div class="text-sm font-black text-[#6d28d9]">+3</div>
-          <div class="text-gray-600">Тело / рука</div>
-        </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl p-2">
-          <div class="text-sm font-black text-amber-600">+1</div>
-          <div class="text-gray-600">Шар на ёлке</div>
-        </div>
-      </div>
-
-      <div class="text-left mb-3">
-        <label for="player-name-input" class="block text-[11px] font-extrabold text-[#4b2382] mb-1">Ваше имя (для результата в ВК):</label>
-        <input id="player-name-input" type="text" maxlength="24" placeholder="Например, Светлана или Ольга"
-               class="w-full rounded-xl border border-purple-300 bg-purple-50/60 px-3 py-2.5 text-sm font-semibold text-[#1e1b4b] outline-none focus:border-purple-600" />
-      </div>
-
-      <button id="btn-start" class="w-full py-3 rounded-2xl text-sm font-extrabold text-white bg-gradient-to-r from-[#4b2382] to-[#7c3aed] shadow-lg shadow-purple-700/30 active:scale-95 transition">
-        НАЧАТЬ ИГРУ
-      </button>
     </div>
-  </div>
 
-  <!-- Окно паузы -->
-  <div id="pause-overlay" class="modal-backdrop hidden">
-    <div class="modal-card text-center max-w-xs">
-      <h2 class="text-xl font-black text-[#4b2382] mb-2">Пауза</h2>
-      <p class="text-xs text-gray-600 mb-4">Отдохните секунду и возвращайтесь за новыми бонусами!</p>
-      <button id="btn-resume" class="w-full py-2.5 rounded-xl text-sm font-extrabold text-white bg-gradient-to-r from-[#4b2382] to-[#7c3aed] mb-2">Продолжить</button>
-      <button id="btn-finish-now" class="w-full py-2.5 rounded-xl text-xs font-bold text-[#4b2382] border border-purple-200 bg-purple-50">Завершить и забрать бонусы</button>
-    </div>
-  </div>
+    <!-- Экран итогов -->
+    <div id="gameOverOverlay" class="overlay hidden">
+      <div class="card">
+        <img class="card-logo" src="./favicon.png" alt="РЕСУРС" onerror="this.style.display='none'" />
+        <h1>Отличный раунд!</h1>
+        <div class="deadline-badge">Используйте бонусы до 14 января</div>
 
-  <!-- Экран итогов -->
-  <div id="end-overlay" class="modal-backdrop hidden">
-    <div class="modal-card text-center">
-      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-[11px] font-extrabold mb-1.5">
-        🏆 Результат раунда · до 14 января
-      </div>
-      <h2 id="end-title" class="text-xl font-black text-[#4b2382] mb-0.5">Отличная игра!</h2>
-      <p id="end-subtitle" class="text-xs text-gray-600 mb-3">Набрано <b>0</b> бонусов</p>
-
-      <div class="grid grid-cols-4 gap-1.5 mb-3 text-center">
-        <div class="bg-purple-50 border border-purple-200 rounded-xl py-2 px-1">
-          <div class="text-[9.5px] font-bold text-gray-500">Голова</div>
-          <div id="stat-head" class="text-base font-black text-[#4b2382]">0</div>
+        <div class="result-score-box">
+          <div class="result-score-value"><span id="finalScore">0</span> бонусов</div>
+          <div id="finalMeta" class="result-meta">Попаданий: 0 · Промахов: 0 · Шаров на ёлках: 0</div>
         </div>
-        <div class="bg-purple-50 border border-purple-200 rounded-xl py-2 px-1">
-          <div class="text-[9.5px] font-bold text-gray-500">Тело/рука</div>
-          <div id="stat-body" class="text-base font-black text-[#6d28d9]">0</div>
-        </div>
-        <div class="bg-amber-50 border border-amber-200 rounded-xl py-2 px-1">
-          <div class="text-[9.5px] font-bold text-gray-500">Шары</div>
-          <div id="stat-orn" class="text-base font-black text-amber-600">0</div>
-        </div>
-        <div class="bg-rose-50 border border-rose-200 rounded-xl py-2 px-1">
-          <div class="text-[9.5px] font-bold text-gray-500">Промахи</div>
-          <div id="stat-miss" class="text-base font-black text-rose-600">0</div>
-        </div>
-      </div>
 
-      <table class="w-full text-left text-xs border-collapse rounded-xl overflow-hidden border border-purple-200 mb-2.5">
-        <thead class="bg-purple-100 text-[#4b2382] text-[10px] uppercase">
-          <tr>
-            <th class="py-1.5 px-2.5">Абонемент «РЕСУРС»</th>
-            <th class="py-1.5 px-2.5 text-right">С вашими бонусами</th>
-          </tr>
-        </thead>
-        <tbody id="price-tbody" class="bg-purple-50/40 divide-y divide-purple-100"></tbody>
-      </table>
+        <table class="price-table">
+          <thead>
+            <tr>
+              <th>Абонемент</th>
+              <th>Цена</th>
+              <th>С бонусами</th>
+            </tr>
+          </thead>
+          <tbody id="priceTableBody"></tbody>
+        </table>
 
-      <div class="text-[10.5px] text-gray-600 bg-purple-50 border border-purple-100 rounded-xl p-2 mb-3 text-left leading-relaxed">
-        💜 На большие абонементы доступна <b>рассрочка 3–6 мес.</b> Активация — через <b>60 дней</b> или в момент первого посещения. Забронировать цену можно депозитом от <b>30%</b>.
-      </div>
-
-      <button id="btn-copy-vk" class="w-full py-2.5 rounded-xl text-sm font-extrabold text-white bg-gradient-to-r from-[#0077ff] to-[#6d28d9] shadow-md mb-2 active:scale-95 transition">
-        📋 Скопировать результат для ВК
-      </button>
-      <button id="btn-play-again" class="w-full py-2.5 rounded-xl text-xs font-bold text-[#4b2382] border border-purple-200 bg-white active:scale-95 transition">
-        Сыграть снова
-      </button>
-    </div>
-  </div>
-
-  <!-- Окно загрузки локальных файлов (фон, снеговик, ведро, Дед Мороз, логотип) -->
-  <div id="asset-overlay" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="flex items-center justify-between mb-2">
-        <h2 class="text-lg font-black text-[#4b2382]">🖼️ Фон и спрайты</h2>
-        <button id="btn-close-assets" class="w-8 h-8 rounded-full bg-purple-100 text-[#4b2382] font-bold text-lg leading-none">&times;</button>
-      </div>
-      <p class="text-[11.5px] text-gray-600 mb-3">
-        Перетащите файлы сюда или выберите с устройства. Белый фон вокруг <b>снеговика</b>, <b>ведра</b> и <b>Деда Мороза</b> удаляется автоматически (flood-fill от краёв).
-      </p>
-
-      <div id="drop-zone" class="drop-zone space-y-2.5 mb-3">
-        <div class="flex items-center justify-between gap-2 text-xs">
-          <span class="font-bold text-[#4b2382]">Фон (1:1 JPG/PNG)</span>
-          <span id="status-bg" class="text-[10.5px] text-gray-500">встроенный</span>
-        </div>
-        <input id="input-bg" type="file" accept="image/*" class="w-full text-[11px]" />
-
-        <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-purple-200">
-          <span class="font-bold text-[#4b2382]">Снеговик (JPG/PNG)</span>
-          <span id="status-sm" class="text-[10.5px] text-gray-500">встроенный</span>
-        </div>
-        <input id="input-sm" type="file" accept="image/*" class="w-full text-[11px]" />
-
-        <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-purple-200">
-          <span class="font-bold text-[#4b2382]">Ведро (JPG/PNG)</span>
-          <span id="status-bk" class="text-[10.5px] text-gray-500">встроенное</span>
-        </div>
-        <input id="input-bk" type="file" accept="image/*" class="w-full text-[11px]" />
-
-        <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-purple-200">
-          <span class="font-bold text-[#4b2382]">Дед Мороз (JPG/PNG)</span>
-          <span id="status-dm" class="text-[10.5px] text-gray-500">встроенный</span>
-        </div>
-        <input id="input-dm" type="file" accept="image/*" class="w-full text-[11px]" />
-
-        <div class="flex items-center justify-between gap-2 text-xs pt-1 border-t border-purple-200">
-          <span class="font-bold text-[#4b2382]">Логотип (PNG/JPG)</span>
-          <span id="status-lg" class="text-[10.5px] text-gray-500">favicon.png</span>
-        </div>
-        <input id="input-lg" type="file" accept="image/*" class="w-full text-[11px]" />
-      </div>
-
-      <div class="flex items-center justify-between gap-2 mb-3 text-xs">
-        <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
-          <input id="chk-chroma" type="checkbox" checked class="accent-purple-600" />
-          Удалять белый фон (flood-fill)
-        </label>
-        <div class="flex items-center gap-1.5">
-          <span class="text-[10.5px] text-gray-500">Порог</span>
-          <input id="rng-chroma" type="range" min="185" max="250" value="232" class="w-20 accent-purple-600" />
-        </div>
-      </div>
-
-      <div class="flex gap-2">
-        <button id="btn-reset-assets" class="flex-1 py-2 rounded-xl border border-purple-200 text-xs font-bold text-[#4b2382] bg-purple-50">Сбросить всё</button>
-        <button id="btn-done-assets" class="flex-1 py-2 rounded-xl text-xs font-extrabold text-white bg-gradient-to-r from-[#4b2382] to-[#7c3aed]">Готово</button>
+        <button id="copyVkBtn" class="btn btn-vk" type="button">📋 Скопировать результат для ВК</button>
+        <div id="copyStatus" class="copy-status"></div>
+        <button id="playAgainBtn" class="btn btn-primary" type="button">Сыграть ещё раз</button>
       </div>
     </div>
   </div>
-
-  <div id="toast">Скопировано в буфер обмена!</div>
 
   <script>
     (() => {
-      // ============================================================
-      // 1. CONFIG — пути для репозитория GitHub
-      // ============================================================
+      'use strict';
+
+      // =====================================================
+      // КОНФИГУРАЦИЯ (файлы лежат прямо в корне репозитория)
+      // =====================================================
       const CONFIG = {
-        logoUrl: 'favicon.png',
-        bgNightUrl: './assets/bg-night.jpg',
-        snowmanUrl: './assets/snowman.png',
-        bucketUrl: './assets/bucket.png',
-        dedMorozUrl: './assets/ded-moroz.png',
-        maxBonuses: 700,
-        maxLives: 7,
-        promoDeadline: '14 января',
-        cooldownSec: 0.90
+        logoUrl: './favicon.png',
+        bgUrl: './bg-night.jpg',
+        snowmanUrl: './snowman.png',
+        bucketUrl: './bucket.png',
+        dedMorozUrl: './ded-moroz.png',
+
+        maxHearts: 7,
+        maxBonusHidden: 700, // Скрытый лимит (игроку не показывается)
+        reloadTime: 0.90,    // Секунды между бросками
+        deadlineText: 'до 14 января',
+        studioName: 'РЕСУРС',
+
+        prices: [
+          { classes: 4, price: 2990 },
+          { classes: 8, price: 5200 },
+          { classes: 16, price: 10000 },
+          { classes: 32, price: 18720 },
+          { classes: 64, price: 33300 }
+        ],
+
+        phrases: {
+          cabin: [
+            'Эй, кто там в ставни стучится?',
+            'Опять Снеговик шалит?!',
+            'Осторожнее, мне ещё подарки паковать!',
+            'Сейчас выйду — в сугроб посажу!'
+          ],
+          reindeer: [
+            'Эй, мы вообще-то при исполнении!',
+            'Чуть рога не задели!',
+            'Тпру! Рано ещё взлетать!',
+            'Морковкой бы лучше угостили!'
+          ],
+          sleigh: [
+            'Не мять транспорт — там подарки!',
+            'Эй, лакировку поцарапаете!',
+            'Погрузочная зона закрыта!'
+          ],
+          dedMoroz: [
+            'Ну всё, кто тут шумит? Сейчас у меня в планке 10 минут постоите!',
+            'Отправлю в студию «РЕСУРС» — там быстро растянут и дисциплину поправят!',
+            'Ещё один снежок в окно — и я лично на шпагат посажу!'
+          ],
+          counter: [
+            'Лови ответку!',
+            'Получите, распишитесь!',
+            'А вот и мой бросок!'
+          ]
+        }
       };
 
-      const MEMBERSHIPS = [
-        { name: '4 занятия (30 дн.)', price: 2990 },
-        { name: '8 занятий (3 мес.)', price: 5200 },
-        { name: '16 занятий', price: 10000 },
-        { name: '32 занятия (6 мес.)', price: 18720 },
-        { name: '64 занятия (12 мес.)', price: 33300 }
-      ];
-
-      const ORNAMENT_COLORS = ['#8b5cf6', '#a855f7', '#fbbf24', '#e2e8f0', '#14b8a6'];
-
-      // Случайные реплики пасхалок и «ответки»
-      const LINES_SANTA_WINDOW = [
-        'Эй, кто там в ставни стучится?',
-        'Опять Снеговик шалит?!',
-        'Осторожнее, мне ещё подарки паковать!'
-      ];
-      const LINES_DED_PORCH = [
-        'Ну всё, кто тут шумит? Сейчас у меня в планке 10 минут постоите!',
-        'Отправлю в студию «РЕСУРС» — там быстро растянут и дисциплину поправят!',
-        'Ещё один снежок в окно — и я лично на шпагат посажу!'
-      ];
-      const LINES_REINDEER = [
-        'Эй, мы вообще-то при исполнении!',
-        'Чуть рога не задели!',
-        'Тпру! Рано ещё взлетать!',
-        'Морковкой бы лучше угостили!'
-      ];
-      const LINES_SLEIGH = [
-        'Не мять транспорт — там подарки!',
-        'Эй, лакировку поцарапаете!',
-        'Погрузочная зона закрыта!'
-      ];
-      const LINES_COUNTER = [
-        'Лови ответку!',
-        'Получите, распишитесь!',
-        'А вот и мой бросок!'
-      ];
-      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-      // ============================================================
-      // 2. CANVAS, АДАПТАЦИЯ И СОСТОЯНИЕ
-      // ============================================================
-      const canvas = document.getElementById('game-canvas');
+      // =====================================================
+      // ЭЛЕМЕНТЫ ИНТЕРФЕЙСА
+      // =====================================================
+      const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
-      const reticleEl = document.getElementById('reticle');
-      const reticleArc = document.getElementById('reticle-arc');
-      const mobileCdWrap = document.getElementById('mobile-cd-wrap');
-      const mobileCdBar = document.getElementById('mobile-cd-bar');
-      const toastEl = document.getElementById('toast');
 
-      const RETICLE_CIRC = 2 * Math.PI * 26;
-      const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-      if (isTouch) document.body.classList.add('is-touch');
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const heartsDisplay = document.getElementById('heartsDisplay');
+      const ornamentsDisplay = document.getElementById('ornamentsDisplay');
+      const reloadWrap = document.getElementById('reloadWrap');
+      const reloadFill = document.getElementById('reloadFill');
 
-      let W = 0, H = 0, dpr = 1;
-      let stageX = 0, stageY = 0, stageSize = 600;
+      const soundBtn = document.getElementById('soundBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+      const playerNameInput = document.getElementById('playerNameInput');
 
-      function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = Math.floor(W * dpr);
-        canvas.height = Math.floor(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const startBtn = document.getElementById('startBtn');
+      const resumeBtn = document.getElementById('resumeBtn');
+      const restartFromPauseBtn = document.getElementById('restartFromPauseBtn');
+      const playAgainBtn = document.getElementById('playAgainBtn');
+      const copyVkBtn = document.getElementById('copyVkBtn');
+      const copyStatus = document.getElementById('copyStatus');
 
-        stageSize = Math.max(W, H);
-        stageX = (W - stageSize) / 2;
-        stageY = (H - stageSize) / 2;
-      }
-      window.addEventListener('resize', resize);
-      resize();
+      const finalScoreEl = document.getElementById('finalScore');
+      const finalMetaEl = document.getElementById('finalMeta');
+      const priceTableBody = document.getElementById('priceTableBody');
 
-      const sx = (nx) => stageX + nx * stageSize;
-      const sy = (ny) => stageY + ny * stageSize;
+      // Загрузка сохранённого имени
+      try {
+        const savedName = localStorage.getItem('resurs_snezhki_name');
+        if (savedName) playerNameInput.value = savedName;
+      } catch (e) {}
 
-      // Состояние игры
-      let gameState = 'menu'; // 'menu' | 'playing' | 'paused' | 'ended'
-      let soundOn = true;
-      let playerName = localStorage.getItem('resurs_snow_player') || '';
-      let hearts = CONFIG.maxLives;
-      let bonuses = 0;
-      let headHits = 0;
-      let bodyHits = 0;
-      let armHits = 0;
-      let ornamentCount = 0;
-      let missCount = 0;
-      let cooldown = 0;
-      let easterEggHits = 0;
-
-      // Спрайты
-      let bgImg = null;
-      let snowmanRawImg = null;
-      let snowmanSprite = null;
-      let bucketRawImg = null;
-      let bucketSprite = null;
-      let dedRawImg = null;
-      let dedSprite = null;
-      let chromaEnabled = true;
-      let chromaThreshold = 232;
-
-      // Эффекты сцены
-      let activeBubble = null;
-      let sleighShake = 0;
-      let screenShake = 0;
-      let dedPorchTimer = 0;
-      const snowballs = [];
-      const particles = [];
-      const popups = [];
-      const footprints = [];
-      let footprintTimer = 0;
-      let incomingSnowball = null;
-      const cameraSplats = [];
-
-      // Звёзды и 3 слоя пушистого снега
-      const stars = Array.from({ length: 72 }, () => ({
-        x: Math.random(),
-        y: Math.random() * 0.42,
-        r: 0.7 + Math.random() * 1.9,
-        phase: Math.random() * Math.PI * 2
-      }));
-
-      const snowLayers = [
-        Array.from({ length: 48 }, () => ({
-          x: Math.random(), y: Math.random(), r: 1.0 + Math.random() * 1.2,
-          speed: 0.03 + Math.random() * 0.02, drift: Math.random() * Math.PI * 2, alpha: 0.44
-        })),
-        Array.from({ length: 40 }, () => ({
-          x: Math.random(), y: Math.random(), r: 2.0 + Math.random() * 1.8,
-          speed: 0.055 + Math.random() * 0.035, drift: Math.random() * Math.PI * 2, alpha: 0.72
-        })),
-        Array.from({ length: 18 }, () => ({
-          x: Math.random(), y: Math.random(), r: 5.5 + Math.random() * 5.0,
-          speed: 0.088 + Math.random() * 0.05, drift: Math.random() * Math.PI * 2, alpha: 0.34
-        }))
-      ];
-
-      // Две крупные передние ели
-      const trees = [
-        { cx: 0.11, baseY: 0.90, w: 0.28, h: 0.62, ornaments: [], shake: 0 },
-        { cx: 0.89, baseY: 0.91, w: 0.28, h: 0.64, ornaments: [], shake: 0 }
-      ];
-
-      // Хит-зоны пасхалок (изба/окно, сани, олени)
-      const cabinZone = { cx: 0.36, cy: 0.49, rw: 0.115, rh: 0.10 };
-      const sleighZone = { cx: 0.56, cy: 0.56, rw: 0.075, rh: 0.075 };
-      const reindeerZone = { cx: 0.69, cy: 0.56, rw: 0.085, rh: 0.08 };
-
-      // Снеговик
-      const sm = {
-        x: 0.50, y: 0.72,
-        startX: 0.34, startY: 0.68,
-        targetX: 0.66, targetY: 0.76,
-        pattern: 'zigzag',
-        patternTime: 0,
-        patternDur: 3.2,
-        pauseTimer: 0,
-        nextPauseIn: 2.3,
-        hitBoostTimer: 0,
-        jumpY: 0,
-        jumpVy: 0,
-        walkPhase: 0,
-        squash: 1,
-        surprised: 0,
-        facing: 1,
-        bucketOff: false,
-        bucketTimer: 0,
-        bx: 0, by: 0, bvx: 0, bvy: 0, brot: 0, bvrot: 0
-      };
-
-      // ============================================================
-      // 3. ЗВУКИ (Web Audio API)
-      // ============================================================
+      // =====================================================
+      // ЗВУКИ (Web Audio API)
+      // =====================================================
       let audioCtx = null;
+      let soundEnabled = true;
+
       function ensureAudio() {
+        if (!soundEnabled) return null;
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
       }
 
-      function sfxThrow() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(320, t);
-        o.frequency.exponentialRampToValueAtTime(110, t + 0.14);
-        g.gain.setValueAtTime(0.08, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(t); o.stop(t + 0.16);
-      }
+      function playSound(type) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
 
-      function sfxCrunch() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const len = Math.floor(audioCtx.sampleRate * 0.12);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
-        const s = audioCtx.createBufferSource(); s.buffer = buf;
-        const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 980;
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.22, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        s.connect(f); f.connect(g); g.connect(audioCtx.destination);
-        s.start(t);
-      }
-
-      function sfxBucketClang() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        [540, 820, 1210].forEach((freq, i) => {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(freq, t);
-          o.frequency.exponentialRampToValueAtTime(freq * 0.72, t + 0.25);
-          g.gain.setValueAtTime(0.11 / (i + 1), t);
-          g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(t); o.stop(t + 0.29);
-        });
-      }
-
-      function sfxOrnamentChime() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        [784, 1174, 1568].forEach((freq, i) => {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(freq, t + i * 0.04);
-          g.gain.setValueAtTime(0.06, t + i * 0.04);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.04 + 0.22);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(t + i * 0.04); o.stop(t + i * 0.04 + 0.24);
-        });
-      }
-
-      function sfxJingleBells() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        [1320, 1760, 2093].forEach((freq, i) => {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'sine';
-          o.frequency.setValueAtTime(freq, t + i * 0.055);
-          g.gain.setValueAtTime(0.065, t + i * 0.055);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.055 + 0.26);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(t + i * 0.055); o.stop(t + i * 0.055 + 0.28);
-        });
-      }
-
-      function sfxWoodenThud() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(165, t);
-        o.frequency.exponentialRampToValueAtTime(60, t + 0.14);
-        g.gain.setValueAtTime(0.24, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(t); o.stop(t + 0.16);
-      }
-
-      function sfxCameraSplat() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        const len = Math.floor(audioCtx.sampleRate * 0.22);
-        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 1.8);
-        const s = audioCtx.createBufferSource(); s.buffer = buf;
-        const f = audioCtx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 620;
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(0.36, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        s.connect(f); f.connect(g); g.connect(audioCtx.destination);
-        s.start(t);
-      }
-
-      function sfxDedPorch() {
-        if (!soundOn) return;
-        ensureAudio();
-        if (!audioCtx) return;
-        const t = audioCtx.currentTime;
-        [210, 175, 145].forEach((freq, i) => {
-          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(freq, t + i * 0.08);
-          g.gain.setValueAtTime(0.14, t + i * 0.08);
-          g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.22);
-          o.connect(g); g.connect(audioCtx.destination);
-          o.start(t + i * 0.08); o.stop(t + i * 0.08 + 0.24);
-        });
-      }
-
-      // ============================================================
-      // 4. УДАЛЕНИЕ БЕЛОГО ФОНА (EDGE FLOOD-FILL)
-      // ============================================================
-      function removeWhiteBackground(img, threshold = 232) {
-        const c = document.createElement('canvas');
-        const maxDim = 512;
-        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
-        c.width = Math.max(1, Math.floor((img.naturalWidth || 1) * scale));
-        c.height = Math.max(1, Math.floor((img.naturalHeight || 1) * scale));
-        const g = c.getContext('2d');
-        g.drawImage(img, 0, 0, c.width, c.height);
-
-        const imgData = g.getImageData(0, 0, c.width, c.height);
-        const d = imgData.data;
-        const w = c.width, h = c.height;
-        const visited = new Uint8Array(w * h);
-        const q = [];
-
-        const isNearWhite = (idx) => {
-          const r = d[idx], gr = d[idx + 1], b = d[idx + 2], a = d[idx + 3];
-          if (a < 20) return true;
-          return r >= threshold && gr >= threshold && b >= threshold &&
-                 Math.abs(r - gr) < 28 && Math.abs(gr - b) < 28;
-        };
-
-        const pushIfWhite = (x, y) => {
-          if (x < 0 || x >= w || y < 0 || y >= h) return;
-          const p = y * w + x;
-          if (visited[p]) return;
-          if (isNearWhite(p * 4)) {
-            visited[p] = 1;
-            q.push(p);
+        if (type === 'throw') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(320, now);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.12);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.13);
+        } else if (type === 'hit') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.exponentialRampToValueAtTime(70, now + 0.16);
+          gain.gain.setValueAtTime(0.22, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'bucket') {
+          const freqs = [580, 880, 1320];
+          freqs.forEach((f, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, now + i * 0.02);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.82, now + 0.32);
+            gain.gain.setValueAtTime(0.07, now + i * 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + i * 0.02);
+            osc.stop(now + 0.35);
+          });
+        } else if (type === 'chime') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(987, now);
+          osc.frequency.setValueAtTime(1318, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'bells') {
+          [1174, 1567, 2093].forEach((f, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + i * 0.05);
+            gain.gain.setValueAtTime(0.06, now + i * 0.05);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.05 + 0.25);
+            osc.connect(gain);
+            gain.connect(ac.destination);
+            osc.start(now + i * 0.05);
+            osc.stop(now + i * 0.05 + 0.26);
+          });
+        } else if (type === 'knock') {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(140, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.12);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + 0.14);
+        } else if (type === 'splat') {
+          const bufferSize = ac.sampleRate * 0.22;
+          const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
           }
+          const src = ac.createBufferSource();
+          src.buffer = buffer;
+          const filter = ac.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(900, now);
+          const gain = ac.createGain();
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(ac.destination);
+          src.start(now);
+        }
+      }
+
+      soundBtn.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+      });
+
+      // =====================================================
+      // ЗАГРУЗКА ИЗОБРАЖЕНИЙ И АВТООЧИСТКА БЕЛОГО ФОНА
+      // =====================================================
+      const assets = {
+        bg: null,
+        snowman: null,
+        bucket: null,
+        dedMoroz: null
+      };
+
+      function removeWhiteBackground(img) {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return img;
+
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d');
+          octx.drawImage(img, 0, 0);
+
+          const imgData = octx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+
+          // Проверяем углы: если изображение уже прозрачное, не трогаем
+          const cornerIndices = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + (w - 1)) * 4];
+          const alreadyTransparent = cornerIndices.every(idx => d[idx + 3] < 40);
+          if (alreadyTransparent) return img;
+
+          const isNearWhite = (idx) => d[idx + 3] > 20 && d[idx] > 228 && d[idx + 1] > 228 && d[idx + 2] > 228;
+
+          // Edge flood-fill от краёв изображения
+          const visited = new Uint8Array(w * h);
+          const stack = [];
+
+          for (let x = 0; x < w; x++) {
+            stack.push(x);
+            stack.push((h - 1) * w + x);
+          }
+          for (let y = 0; y < h; y++) {
+            stack.push(y * w);
+            stack.push(y * w + (w - 1));
+          }
+
+          while (stack.length > 0) {
+            const p = stack.pop();
+            if (visited[p]) continue;
+            visited[p] = 1;
+            const idx = p * 4;
+            if (!isNearWhite(idx)) continue;
+            d[idx + 3] = 0;
+
+            const x = p % w;
+            const y = (p - x) / w;
+            if (x > 0) stack.push(p - 1);
+            if (x < w - 1) stack.push(p + 1);
+            if (y > 0) stack.push(p - w);
+            if (y < h - 1) stack.push(p + w);
+          }
+
+          octx.putImageData(imgData, 0, 0);
+          return off;
+        } catch (err) {
+          // Если CORS заблокировал чтение пикселей — оставляем оригинал
+          return img;
+        }
+      }
+
+      function loadImage(url, onLoad, stripWhite = false) {
+        const img = new Image();
+        img.onload = () => {
+          onLoad(stripWhite ? removeWhiteBackground(img) : img);
         };
+        img.onerror = () => {
+          onLoad(null);
+        };
+        img.src = url;
+      }
 
-        for (let x = 0; x < w; x++) { pushIfWhite(x, 0); pushIfWhite(x, h - 1); }
-        for (let y = 0; y < h; y++) { pushIfWhite(0, y); pushIfWhite(w - 1, y); }
+      loadImage(CONFIG.bgUrl, (res) => { assets.bg = res; }, false);
+      loadImage(CONFIG.snowmanUrl, (res) => { assets.snowman = res; }, true);
+      loadImage(CONFIG.bucketUrl, (res) => { assets.bucket = res; }, true);
+      loadImage(CONFIG.dedMorozUrl, (res) => { assets.dedMoroz = res; }, true);
 
-        while (q.length > 0) {
-          const p = q.pop();
-          const x = p % w, y = Math.floor(p / w);
-          d[p * 4 + 3] = 0;
-          pushIfWhite(x + 1, y);
-          pushIfWhite(x - 1, y);
-          pushIfWhite(x, y + 1);
-          pushIfWhite(x, y - 1);
+      // =====================================================
+      // СОСТОЯНИЕ ИГРЫ И КООРДИНАТЫ СЦЕНЫ
+      // =====================================================
+      let viewW = 0;
+      let viewH = 0;
+      let sceneRect = { x: 0, y: 0, w: 0, h: 0 };
+
+      let gameState = 'start'; // start | playing | paused | gameover
+      let score = 0;
+      let hearts = CONFIG.maxHearts;
+      let hitsCount = 0;
+      let missesCount = 0;
+      let ornamentsCount = 0;
+      let bgEasterHits = 0;
+      let reloadTimer = 0;
+      let shakeTime = 0;
+      let shakeIntensity = 0;
+
+      // Прицел
+      const pointer = { x: 0, y: 0, active: false };
+
+      // Снежинки (3 слоя)
+      const snowLayers = [];
+      function initSnow() {
+        snowLayers.length = 0;
+        const configs = [
+          { count: 48, rMin: 1.0, rMax: 2.0, sMin: 24, sMax: 42, alpha: 0.45 },
+          { count: 34, rMin: 2.2, rMax: 3.6, sMin: 44, sMax: 72, alpha: 0.65 },
+          { count: 16, rMin: 4.5, rMax: 7.2, sMin: 72, sMax: 112, alpha: 0.42 }
+        ];
+        configs.forEach(c => {
+          for (let i = 0; i < c.count; i++) {
+            snowLayers.push({
+              x: Math.random(),
+              y: Math.random(),
+              r: c.rMin + Math.random() * (c.rMax - c.rMin),
+              speed: c.sMin + Math.random() * (c.sMax - c.sMin),
+              drift: (Math.random() - 0.5) * 28,
+              phase: Math.random() * Math.PI * 2,
+              alpha: c.alpha
+            });
+          }
+        });
+      }
+      initSnow();
+
+      // Снеговик
+      const snowman = {
+        nx: 0.5,       // нормализованные координаты в квадрате фона (0..1)
+        ny: 0.72,
+        targetNx: 0.5,
+        targetNy: 0.72,
+        speed: 0.24,
+        pauseTimer: 0,
+        jumpY: 0,
+        jumpVel: 0,
+        jumpCooldown: 1.8,
+        wobble: 0,
+        hitFlash: 0,
+        bucketOff: false,
+        bucketTimer: 0,
+        trackTimer: 0,
+        boostTimer: 0
+      };
+
+      // Летящее ведро
+      let flyingBucket = null;
+
+      // Следы на снегу
+      const tracks = [];
+
+      // Снежки игрока
+      const snowballs = [];
+
+      // Ответный снежок в камеру и клякса на стекле
+      let incomingSnowball = null;
+      let cameraSplat = null;
+
+      // Частицы и всплывающий текст
+      const particles = [];
+      const floatingTexts = [];
+      const speechBubbles = [];
+
+      // Дед Мороз на крыльце
+      const dedMoroz = {
+        visible: false,
+        timer: 0,
+        text: ''
+      };
+
+      // Шары на 2 передних ёлках (координаты в долях квадрата фона 1:1)
+      const ornaments = [];
+      const ornamentColors = ['#fbbf24', '#f472b6', '#a78bfa', '#34d399', '#fb7185', '#60a5fa', '#f97316'];
+
+      // Зоны попадания в долях квадрата фона 1:1
+      const ZONES = {
+        leftTree: { x1: 0.01, y1: 0.28, x2: 0.25, y2: 0.88 },
+        rightTree: { x1: 0.75, y1: 0.36, x2: 0.99, y2: 0.88 },
+        cabin: { x1: 0.14, y1: 0.22, x2: 0.56, y2: 0.55 },
+        sleigh: { x1: 0.52, y1: 0.46, x2: 0.69, y2: 0.60 },
+        reindeer: { x1: 0.65, y1: 0.44, x2: 0.83, y2: 0.61 }
+      };
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
+        canvas.width = Math.floor(viewW * dpr);
+        canvas.height = Math.floor(viewH * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Background cover для квадратного фона 1:1
+        const size = Math.max(viewW, viewH);
+        sceneRect.w = size;
+        sceneRect.h = size;
+        sceneRect.x = (viewW - size) / 2;
+        sceneRect.y = (viewH - size) / 2;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function toScreenX(nx) { return sceneRect.x + nx * sceneRect.w; }
+      function toScreenY(ny) { return sceneRect.y + ny * sceneRect.h; }
+      function toNormX(sx) { return (sx - sceneRect.x) / sceneRect.w; }
+      function toNormY(sy) { return (sy - sceneRect.y) / sceneRect.h; }
+
+      function isInZone(nx, ny, z) {
+        return nx >= z.x1 && nx <= z.x2 && ny >= z.y1 && ny <= z.y2;
+      }
+
+      function randomItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function addScore(points) {
+        if (points <= 0) return;
+        score = Math.min(CONFIG.maxBonusHidden, score + points);
+        scoreDisplay.textContent = String(score);
+      }
+
+      function updateHud() {
+        scoreDisplay.textContent = String(score);
+        heartsDisplay.textContent = String(hearts);
+        ornamentsDisplay.textContent = String(ornamentsCount);
+      }
+
+      function spawnParticles(x, y, color, count = 12, speed = 120) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const v = (0.35 + Math.random() * 0.65) * speed;
+          particles.push({
+            x, y,
+            vx: Math.cos(angle) * v,
+            vy: Math.sin(angle) * v - 30,
+            r: 2 + Math.random() * 4,
+            color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color = '#fbbf24', size = 20) {
+        floatingTexts.push({
+          x, y,
+          text,
+          color,
+          size,
+          life: 1.0,
+          maxLife: 1.0
+        });
+      }
+
+      function addSpeechBubble(nx, ny, text, duration = 2.6) {
+        speechBubbles.push({
+          nx, ny,
+          text,
+          life: duration,
+          maxLife: duration
+        });
+      }
+
+      function attachOrnament(side, preferNx, preferNy) {
+        const tree = side === 'left' ? ZONES.leftTree : ZONES.rightTree;
+        let nx = preferNx;
+        let ny = preferNy;
+
+        if (nx === undefined || ny === undefined || !isInZone(nx, ny, tree)) {
+          const t = 0.15 + Math.random() * 0.78;
+          ny = tree.y1 + t * (tree.y2 - tree.y1);
+          const halfSpread = 0.03 + t * 0.095;
+          const center = (tree.x1 + tree.x2) / 2;
+          nx = center + (Math.random() - 0.5) * 2 * halfSpread;
         }
 
-        g.putImageData(imgData, 0, 0);
-        return c;
+        ornaments.push({
+          nx, ny,
+          color: randomItem(ornamentColors),
+          r: 0.0085 + Math.random() * 0.0045,
+          phase: Math.random() * Math.PI * 2
+        });
+        ornamentsCount = ornaments.length;
+        updateHud();
+        playSound('chime');
       }
 
-      function rebuildSprites() {
-        snowmanSprite = snowmanRawImg
-          ? (chromaEnabled ? removeWhiteBackground(snowmanRawImg, chromaThreshold) : snowmanRawImg)
-          : null;
-        bucketSprite = bucketRawImg
-          ? (chromaEnabled ? removeWhiteBackground(bucketRawImg, chromaThreshold) : bucketRawImg)
-          : null;
-        dedSprite = dedRawImg
-          ? (chromaEnabled ? removeWhiteBackground(dedRawImg, chromaThreshold) : dedRawImg)
-          : null;
-      }
-
-      function loadImageFromSrc(src, cb) {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => cb(img);
-        img.onerror = () => {};
-        img.src = src;
-      }
-
-      function applyLogoSrc(src) {
-        const wrap = document.getElementById('hud-logo-wrap');
-        const old = wrap.querySelector('svg, img');
-        const img = document.createElement('img');
-        img.src = src;
-        img.alt = 'РЕСУРС';
-        img.className = 'w-7 h-7 rounded-lg object-cover shrink-0';
-        img.onerror = () => {
-          const svg = document.getElementById('hud-logo-svg');
-          if (svg) img.replaceWith(svg);
-        };
-        if (old) old.replaceWith(img);
-      }
-
-      if (CONFIG.logoUrl) applyLogoSrc(CONFIG.logoUrl);
-      if (CONFIG.bgNightUrl) loadImageFromSrc(CONFIG.bgNightUrl, img => { bgImg = img; updateAssetStatuses(); });
-      if (CONFIG.snowmanUrl) loadImageFromSrc(CONFIG.snowmanUrl, img => { snowmanRawImg = img; rebuildSprites(); updateAssetStatuses(); });
-      if (CONFIG.bucketUrl) loadImageFromSrc(CONFIG.bucketUrl, img => { bucketRawImg = img; rebuildSprites(); updateAssetStatuses(); });
-      if (CONFIG.dedMorozUrl) loadImageFromSrc(CONFIG.dedMorozUrl, img => { dedRawImg = img; rebuildSprites(); updateAssetStatuses(); });
-
-      // ============================================================
-      // 5. ОТРИСОВКА ЗИМНЕЙ СЦЕНЫ (НЕБО, ИЗБА, ДЕД МОРОЗ, САНИ, 2 ЕЛИ)
-      // ============================================================
-      function drawBackground(time) {
-        if (bgImg) {
-          ctx.drawImage(bgImg, stageX, stageY, stageSize, stageSize);
+      function triggerBgEasterEgg(kind, nx, ny) {
+        bgEasterHits++;
+        if (bgEasterHits % 3 === 0) {
+          dedMoroz.visible = true;
+          dedMoroz.timer = 4.2;
+          dedMoroz.text = randomItem(CONFIG.phrases.dedMoroz);
+          playSound('knock');
           return;
         }
 
-        // Ночное небо
-        const skyGrad = ctx.createLinearGradient(0, stageY, 0, stageY + stageSize * 0.56);
-        skyGrad.addColorStop(0.0, '#07051a');
-        skyGrad.addColorStop(0.45, '#19103d');
-        skyGrad.addColorStop(0.78, '#2d1a64');
-        skyGrad.addColorStop(1.0, '#1e2952');
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, W, H);
-
-        // Звёзды
-        for (const st of stars) {
-          const a = 0.45 + Math.sin(time * 2.2 + st.phase) * 0.4;
-          ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(sx(st.x), sy(st.y), st.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        // Переливающееся фиолетово-изумрудное северное сияние
-        const bands = [
-          { y: 0.25, col1: 'rgba(139,92,246,0.34)', col2: 'rgba(45,212,191,0.20)', phase: 0 },
-          { y: 0.19, col1: 'rgba(45,212,191,0.24)', col2: 'rgba(168,85,247,0.28)', phase: 1.8 }
-        ];
-        for (const b of bands) {
-          const ag = ctx.createLinearGradient(0, sy(b.y - 0.11), 0, sy(b.y + 0.11));
-          ag.addColorStop(0, 'rgba(0,0,0,0)');
-          ag.addColorStop(0.45, b.col1);
-          ag.addColorStop(0.72, b.col2);
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.beginPath();
-          ctx.moveTo(0, sy(b.y + 0.12));
-          for (let i = 0; i <= 28; i++) {
-            const nx = i / 28;
-            const wave = Math.sin(nx * Math.PI * 3.2 + time * 0.65 + b.phase) * 0.032;
-            ctx.lineTo(sx(nx), sy(b.y + wave));
-          }
-          ctx.lineTo(W, sy(b.y + 0.12));
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // Полумесяц
-        const mx = sx(0.78), my = sy(0.14), mr = stageSize * 0.034;
-        ctx.save();
-        ctx.fillStyle = '#fef9c3';
-        ctx.shadowColor = 'rgba(254,249,195,0.6)';
-        ctx.shadowBlur = 18;
-        ctx.beginPath(); ctx.arc(mx, my, mr, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = '#140e34';
-        ctx.beginPath(); ctx.arc(mx - mr * 0.36, my - mr * 0.12, mr * 0.86, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-
-        // Дальние силуэты леса
-        ctx.fillStyle = '#182442';
-        ctx.beginPath();
-        ctx.moveTo(0, sy(0.56));
-        for (let i = 0; i <= 22; i++) {
-          const nx = i / 22;
-          const th = 0.05 + (i % 3) * 0.025;
-          ctx.lineTo(sx(nx), sy(0.50 - (i % 2 === 0 ? th : 0.01)));
-        }
-        ctx.lineTo(W, sy(0.56));
-        ctx.closePath();
-        ctx.fill();
-
-        // Снежная поляна
-        const gGrad = ctx.createLinearGradient(0, sy(0.50), 0, H);
-        gGrad.addColorStop(0.0, '#c7d2fe');
-        gGrad.addColorStop(0.35, '#e2e8f0');
-        gGrad.addColorStop(1.0, '#94a3b8');
-        ctx.fillStyle = gGrad;
-        ctx.fillRect(0, sy(0.50), W, H - sy(0.50));
-
-        // Мягкие сугробы
-        ctx.fillStyle = 'rgba(241,245,249,0.92)';
-        ctx.beginPath();
-        ctx.ellipse(sx(0.24), sy(0.84), stageSize * 0.25, stageSize * 0.075, -0.05, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(sx(0.76), sy(0.86), stageSize * 0.24, stageSize * 0.075, 0.05, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Деревянная изба слева в глубине
-        drawCabin(sx(0.36), sy(0.51), stageSize * 0.00145, time);
-
-        // Резные сани с двумя оленями справа от крыльца
-        drawSleighAndReindeer(sx(0.625), sy(0.57), stageSize * 0.00118, time);
-
-        // Две крупные передние ели
-        drawForegroundTree(trees[0], time);
-        drawForegroundTree(trees[1], time);
-      }
-
-      function drawCabin(cx, by, s, time) {
-        ctx.save();
-        ctx.translate(cx, by);
-        ctx.scale(s, s);
-
-        ctx.fillStyle = '#5c3a21';
-        ctx.strokeStyle = '#3b2413';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.roundRect(-92, -88, 184, 88, 8);
-        ctx.fill(); ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(42,24,11,0.55)';
-        ctx.lineWidth = 2;
-        for (let y = -74; y < -6; y += 14) {
-          ctx.beginPath(); ctx.moveTo(-90, y); ctx.lineTo(90, y); ctx.stroke();
-        }
-
-        const winGlow = 0.85 + Math.sin(time * 2.4) * 0.1;
-        const drawWindow = (wx, wy, ww, wh) => {
-          ctx.save();
-          ctx.shadowColor = '#fbbf24';
-          ctx.shadowBlur = 18;
-          ctx.fillStyle = `rgba(253,224,71,${winGlow})`;
-          ctx.fillRect(wx, wy, ww, wh);
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = '#4a2c17';
-          ctx.lineWidth = 3;
-          ctx.strokeRect(wx, wy, ww, wh);
-          ctx.beginPath();
-          ctx.moveTo(wx + ww / 2, wy); ctx.lineTo(wx + ww / 2, wy + wh);
-          ctx.moveTo(wx, wy + wh / 2); ctx.lineTo(wx + ww, wy + wh / 2);
-          ctx.stroke();
-          ctx.restore();
-        };
-        drawWindow(-64, -56, 36, 32);
-        drawWindow(28, -56, 36, 32);
-        drawWindow(-14, -124, 28, 24);
-
-        ctx.fillStyle = '#3f2412';
-        ctx.fillRect(-16, -48, 32, 48);
-
-        ctx.fillStyle = '#7c2d12';
-        ctx.fillRect(42, -158, 22, 44);
-
-        ctx.fillStyle = '#4a2c17';
-        ctx.beginPath();
-        ctx.moveTo(-114, -84); ctx.lineTo(0, -158); ctx.lineTo(114, -84);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.fillStyle = '#f1f5f9';
-        ctx.beginPath();
-        ctx.moveTo(-118, -80);
-        ctx.quadraticCurveTo(-55, -135, 0, -162);
-        ctx.quadraticCurveTo(55, -135, 118, -80);
-        ctx.quadraticCurveTo(75, -72, 0, -122);
-        ctx.quadraticCurveTo(-75, -72, -118, -80);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      // Дед Мороз на крыльце (после 3 попаданий по избе / оленям / саням)
-      function drawDedMorozOnPorch(time) {
-        if (dedPorchTimer <= 0) return;
-        const alpha = Math.min(1, dedPorchTimer * 2.5, (4.5 - dedPorchTimer) * 3.5 + 0.05);
-        const px = sx(0.41);
-        const py = sy(0.555);
-        const s = stageSize * 0.0011;
-
-        ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-        ctx.translate(px, py);
-
-        if (dedSprite) {
-          const dh = stageSize * 0.16;
-          const dw = dh * (dedSprite.width / (dedSprite.height || 1));
-          ctx.drawImage(dedSprite, -dw / 2, -dh, dw, dh);
-        } else {
-          ctx.scale(s, s);
-          // Посох
-          ctx.strokeStyle = '#93c5fd';
-          ctx.lineWidth = 6;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(32, 0); ctx.lineTo(38, -118);
-          ctx.stroke();
-          ctx.fillStyle = '#fde047';
-          ctx.beginPath(); ctx.arc(38, -122, 7, 0, Math.PI * 2); ctx.fill();
-
-          // Домашний тулуп (расстёгнутый, без шапки)
-          ctx.fillStyle = '#b91c1c';
-          ctx.beginPath();
-          ctx.roundRect(-26, -78, 52, 78, 14);
-          ctx.fill();
-          // Белая меховая оторочка
-          ctx.fillStyle = '#f8fafc';
-          ctx.fillRect(-6, -78, 12, 78);
-          ctx.fillRect(-26, -10, 52, 10);
-
-          // Голова (седые волосы, без шапки)
-          ctx.fillStyle = '#fed7aa';
-          ctx.beginPath(); ctx.arc(0, -96, 18, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f1f5f9';
-          ctx.beginPath(); ctx.arc(0, -103, 18, Math.PI, 0); ctx.fill();
-          // Борода
-          ctx.beginPath();
-          ctx.moveTo(-16, -92); ctx.quadraticCurveTo(0, -56, 16, -92);
-          ctx.closePath(); ctx.fill();
-          // Хмурые брови и глаза
-          ctx.fillStyle = '#1e1b4b';
-          ctx.beginPath(); ctx.arc(-6, -96, 2.4, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(6, -96, 2.4, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(-11, -102); ctx.lineTo(-3, -99);
-          ctx.moveTo(11, -102); ctx.lineTo(3, -99);
-          ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      function drawSleighAndReindeer(cx, by, s, time) {
-        const shake = Math.sin(time * 28) * sleighShake * 4.5;
-        ctx.save();
-        ctx.translate(cx + shake, by);
-        ctx.scale(s, s);
-
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(-115, 0); ctx.lineTo(-10, 0); ctx.quadraticCurveTo(8, 0, 12, -16);
-        ctx.stroke();
-
-        ctx.fillStyle = '#7f1d1d';
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(-110, -10);
-        ctx.quadraticCurveTo(-125, -48, -90, -52);
-        ctx.lineTo(-32, -48);
-        ctx.quadraticCurveTo(-8, -42, -4, -18);
-        ctx.lineTo(-10, -6);
-        ctx.lineTo(-110, -6);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-
-        ctx.strokeStyle = '#f59e0b';
-        ctx.lineWidth = 2.2;
-        ctx.beginPath();
-        ctx.moveTo(-6, -24); ctx.lineTo(52, -32);
-        ctx.moveTo(-6, -20); ctx.lineTo(106, -30);
-        ctx.stroke();
-
-        const drawDeer = (dx, phaseOffset) => {
-          const bob = Math.sin(time * 3 + phaseOffset) * 2 + sleighShake * Math.sin(time * 35) * 4;
-          ctx.save();
-          ctx.translate(dx, bob);
-          ctx.strokeStyle = '#5c3a21';
-          ctx.lineWidth = 5;
-          ctx.beginPath();
-          ctx.moveTo(-14, -18); ctx.lineTo(-16, 2);
-          ctx.moveTo(14, -18); ctx.lineTo(16, 2);
-          ctx.stroke();
-          ctx.fillStyle = '#854d27';
-          ctx.beginPath(); ctx.ellipse(0, -28, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(18, -44, 8, 12, -0.35, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(26, -50, 10, 6.5, 0.1, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#fbbf24';
-          ctx.beginPath(); ctx.arc(16, -34, 3.2, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = '#d6b48e';
-          ctx.lineWidth = 2.6;
-          ctx.beginPath();
-          ctx.moveTo(20, -54); ctx.lineTo(16, -74);
-          ctx.moveTo(17, -64); ctx.lineTo(9, -70);
-          ctx.moveTo(24, -54); ctx.lineTo(28, -73);
-          ctx.moveTo(27, -63); ctx.lineTo(35, -69);
-          ctx.stroke();
-          ctx.restore();
-        };
-        drawDeer(48, 0);
-        drawDeer(104, 1.5);
-
-        ctx.restore();
-      }
-
-      function drawForegroundTree(tr, time) {
-        const cx = sx(tr.cx);
-        const by = sy(tr.baseY);
-        const tw = tr.w * stageSize;
-        const th = tr.h * stageSize;
-        const sway = Math.sin(time * 24) * tr.shake * 0.045;
-
-        ctx.save();
-        ctx.translate(cx, by);
-        ctx.rotate(sway);
-
-        ctx.fillStyle = '#4a2c17';
-        ctx.fillRect(-tw * 0.08, -th * 0.12, tw * 0.16, th * 0.14);
-
-        const tiers = [
-          { y: -th * 0.10, w: tw * 1.00, h: th * 0.38 },
-          { y: -th * 0.34, w: tw * 0.80, h: th * 0.34 },
-          { y: -th * 0.56, w: tw * 0.58, h: th * 0.30 },
-          { y: -th * 0.76, w: tw * 0.36, h: th * 0.25 }
-        ];
-        for (const t of tiers) {
-          ctx.fillStyle = '#14532d';
-          ctx.beginPath();
-          ctx.moveTo(0, t.y - t.h);
-          ctx.lineTo(t.w / 2, t.y);
-          ctx.quadraticCurveTo(0, t.y + 12, -t.w / 2, t.y);
-          ctx.closePath();
-          ctx.fill();
-
-          ctx.fillStyle = 'rgba(241,245,249,0.82)';
-          ctx.beginPath();
-          ctx.moveTo(0, t.y - t.h);
-          ctx.lineTo(t.w * 0.30, t.y - t.h * 0.42);
-          ctx.quadraticCurveTo(0, t.y - t.h * 0.28, -t.w * 0.30, t.y - t.h * 0.42);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        for (let i = 0; i < 16; i++) {
-          const frac = i / 15;
-          const gy = -th * (0.14 + frac * 0.72);
-          const halfSpan = (tw * 0.44) * (1 - frac * 0.8);
-          const gx = Math.sin(i * 1.45) * halfSpan;
-          const glow = 0.65 + Math.sin(time * 3.8 + i * 0.9) * 0.35;
-          ctx.fillStyle = `rgba(253,224,71,${glow.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.arc(gx, gy, 3.8 + glow * 1.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.fillStyle = '#fde047';
-        ctx.beginPath();
-        ctx.arc(0, -th * 0.98, tw * 0.055, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-      }
-
-      function drawPlacedOrnaments() {
-        for (const tr of trees) {
-          const cx = sx(tr.cx), by = sy(tr.baseY);
-          for (const o of tr.ornaments) {
-            const ox = cx + o.dx * stageSize;
-            const oy = by + o.dy * stageSize;
-            ctx.save();
-            ctx.fillStyle = o.color;
-            ctx.shadowColor = o.color;
-            ctx.shadowBlur = 10;
-            ctx.beginPath();
-            ctx.arc(ox, oy, o.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.fillStyle = 'rgba(255,255,255,0.75)';
-            ctx.beginPath();
-            ctx.arc(ox - o.r * 0.3, oy - o.r * 0.3, o.r * 0.28, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-          }
+        if (kind === 'cabin') {
+          playSound('knock');
+          addSpeechBubble(0.38, 0.27, randomItem(CONFIG.phrases.cabin));
+        } else if (kind === 'reindeer') {
+          playSound('bells');
+          addSpeechBubble(0.74, 0.42, randomItem(CONFIG.phrases.reindeer));
+        } else if (kind === 'sleigh') {
+          playSound('bells');
+          addSpeechBubble(0.60, 0.44, randomItem(CONFIG.phrases.sleigh));
         }
       }
 
-      // ============================================================
-      // 6. СНЕГОВИК, СЛЕДЫ, КОНТАКТНАЯ ТЕНЬ И ВЕДРО
-      // ============================================================
+      function pickNextSnowmanTarget() {
+        // Держим снеговика в свободной снежной поляне с учётом видимой части экрана
+        const minNx = Math.max(0.24, toNormX(viewW * 0.18));
+        const maxNx = Math.min(0.76, toNormX(viewW * 0.82));
+        const minNy = Math.max(0.58, toNormY(viewH * 0.52));
+        const maxNy = Math.min(0.86, toNormY(viewH * 0.88));
+
+        snowman.targetNx = minNx + Math.random() * Math.max(0.12, maxNx - minNx);
+        snowman.targetNy = minNy + Math.random() * Math.max(0.08, maxNy - minNy);
+        snowman.speed = 0.20 + Math.random() * 0.18;
+      }
+
       function getSnowmanMetrics() {
-        const depth = (sm.y - 0.56) / (0.86 - 0.56);
-        const depthScale = 0.62 + Math.max(0, Math.min(1, depth)) * 0.44;
-        const baseH = stageSize * 0.26 * depthScale;
-        return {
-          cx: sx(sm.x),
-          cy: sy(sm.y) - sm.jumpY,
-          h: baseH,
-          scale: baseH / 220
+        const depth = Math.max(0, Math.min(1, (snowman.ny - 0.55) / 0.35));
+        const scale = 0.68 + depth * 0.46;
+        const h = sceneRect.h * 0.22 * scale;
+        const w = h * 0.72;
+        const x = toScreenX(snowman.nx);
+        const y = toScreenY(snowman.ny) - snowman.jumpY;
+        const groundY = toScreenY(snowman.ny);
+        return { x, y, groundY, w, h, scale };
+      }
+
+      function triggerCounterAttack() {
+        if (incomingSnowball || cameraSplat) return;
+        const m = getSnowmanMetrics();
+        incomingSnowball = {
+          startX: m.x,
+          startY: m.y - m.h * 0.55,
+          t: 0,
+          duration: 0.55
         };
+        addSpeechBubble(snowman.nx, snowman.ny - 0.20, randomItem(CONFIG.phrases.counter), 1.8);
       }
 
-      function drawFootprints() {
-        for (const fp of footprints) {
-          const alpha = Math.max(0, 1 - fp.life / fp.maxLife) * 0.44;
-          ctx.fillStyle = `rgba(49,46,129,${alpha.toFixed(3)})`;
-          ctx.beginPath();
-          ctx.ellipse(sx(fp.nx), sy(fp.ny), fp.rx, fp.ry, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      // =====================================================
+      // СБРОС И СТАРТ ИГРЫ
+      // =====================================================
+      function resetGame() {
+        score = 0;
+        hearts = CONFIG.maxHearts;
+        hitsCount = 0;
+        missesCount = 0;
+        ornamentsCount = 0;
+        bgEasterHits = 0;
+        reloadTimer = 0;
+        shakeTime = 0;
+        ornaments.length = 0;
+        tracks.length = 0;
+        snowballs.length = 0;
+        particles.length = 0;
+        floatingTexts.length = 0;
+        speechBubbles.length = 0;
+        flyingBucket = null;
+        incomingSnowball = null;
+        cameraSplat = null;
+        dedMoroz.visible = false;
+        dedMoroz.timer = 0;
+
+        snowman.nx = 0.5;
+        snowman.ny = 0.74;
+        snowman.jumpY = 0;
+        snowman.jumpVel = 0;
+        snowman.bucketOff = false;
+        snowman.bucketTimer = 0;
+        snowman.hitFlash = 0;
+        snowman.boostTimer = 0;
+        snowman.pauseTimer = 0;
+        pickNextSnowmanTarget();
+
+        updateHud();
+        copyStatus.textContent = '';
       }
 
-      function drawSnowman(time) {
-        const m = getSnowmanMetrics();
-        const s = m.scale;
-        const wobble = sm.pauseTimer > 0 ? 0 : Math.sin(sm.walkPhase) * 0.065;
-        const sqX = 1 / Math.sqrt(sm.squash);
-        const sqY = sm.squash;
-
-        const shScale = Math.max(0.4, 1 - sm.jumpY / 150);
-        const shAlpha = Math.max(0.16, 0.42 - sm.jumpY / 260);
-        ctx.fillStyle = `rgba(18,13,38,${shAlpha.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.ellipse(sx(sm.x), sy(sm.y) + 4 * s, 56 * s * shScale, 14 * s * shScale, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(m.cx, m.cy);
-        ctx.rotate(wobble);
-        ctx.scale(sqX * (snowmanSprite ? sm.facing : 1), sqY);
-
-        if (snowmanSprite) {
-          const ratio = snowmanSprite.width / (snowmanSprite.height || 1);
-          const dh = m.h * 1.1;
-          const dw = dh * ratio;
-          ctx.drawImage(snowmanSprite, -dw / 2, -dh, dw, dh);
-        } else {
-          ctx.strokeStyle = '#6b4423';
-          ctx.lineWidth = 7 * s;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(-40 * s, -110 * s); ctx.lineTo(-82 * s, -132 * s);
-          ctx.moveTo(40 * s, -110 * s); ctx.lineTo(82 * s, -136 * s + Math.sin(time * 5) * 6 * s);
-          ctx.stroke();
-
-          ctx.fillStyle = '#7c3aed';
-          ctx.beginPath(); ctx.arc(-84 * s, -134 * s, 12 * s, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(84 * s, -138 * s + Math.sin(time * 5) * 6 * s, 12 * s, 0, Math.PI * 2); ctx.fill();
-
-          const drawBall = (cy, r) => {
-            const g = ctx.createRadialGradient(-r * 0.28, cy - r * 0.28, r * 0.12, 0, cy, r);
-            g.addColorStop(0, '#ffffff');
-            g.addColorStop(0.76, '#eef2ff');
-            g.addColorStop(1, '#c4b5fd');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(0, cy, r, 0, Math.PI * 2); ctx.fill();
-          };
-          drawBall(-48 * s, 50 * s);
-          drawBall(-112 * s, 38 * s);
-          drawBall(-164 * s, 28 * s);
-
-          ctx.fillStyle = 'rgba(244,114,182,0.45)';
-          ctx.beginPath(); ctx.ellipse(-14 * s, -158 * s, 6 * s, 3.8 * s, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.ellipse(14 * s, -158 * s, 6 * s, 3.8 * s, 0, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = '#1e1b4b';
-          ctx.beginPath(); ctx.arc(-9 * s, -170 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill();
-          ctx.beginPath(); ctx.arc(9 * s, -170 * s, 3.4 * s, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#f97316';
-          ctx.beginPath();
-          ctx.moveTo(0, -166 * s); ctx.lineTo(24 * s, -160 * s); ctx.lineTo(0, -157 * s);
-          ctx.closePath(); ctx.fill();
-
-          ctx.fillStyle = '#4b2382';
-          [-118, -98, -68, -48].forEach(by => {
-            ctx.beginPath(); ctx.arc(0, by * s, 4.6 * s, 0, Math.PI * 2); ctx.fill();
-          });
-
-          ctx.fillStyle = '#6d28d9';
-          ctx.beginPath(); ctx.roundRect(-30 * s, -144 * s, 60 * s, 14 * s, 7 * s); ctx.fill();
-          ctx.fillStyle = '#4b2382';
-          ctx.beginPath(); ctx.roundRect(12 * s, -134 * s, 14 * s, 42 * s, 6 * s); ctx.fill();
-
-          if (!sm.bucketOff) {
-            drawBucket(0, -198 * s, s, 0.08);
-          }
-        }
-        ctx.restore();
-
-        if (sm.bucketOff) {
-          drawBucket(sm.bx, sm.by, s, sm.brot);
-        }
+      function startGame() {
+        const nameVal = playerNameInput.value.trim();
+        try {
+          if (nameVal) localStorage.setItem('resurs_snezhki_name', nameVal);
+        } catch (e) {}
+        ensureAudio();
+        resetGame();
+        gameState = 'playing';
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
       }
 
-      function drawBucket(x, y, s, rot) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        if (bucketSprite) {
-          const bw = 62 * s, bh = 54 * s;
-          ctx.drawImage(bucketSprite, -bw / 2, -bh / 2, bw, bh);
-        } else {
-          const g = ctx.createLinearGradient(-22 * s, 0, 22 * s, 0);
-          g.addColorStop(0, '#64748b');
-          g.addColorStop(0.5, '#cbd5e1');
-          g.addColorStop(1, '#475569');
-          ctx.fillStyle = g;
-          ctx.strokeStyle = '#334155';
-          ctx.lineWidth = 2 * s;
-          ctx.beginPath();
-          ctx.moveTo(-22 * s, 14 * s);
-          ctx.lineTo(-17 * s, -22 * s);
-          ctx.lineTo(17 * s, -22 * s);
-          ctx.lineTo(22 * s, 14 * s);
-          ctx.closePath();
-          ctx.fill(); ctx.stroke();
-        }
-        ctx.restore();
-      }
+      function finishGame() {
+        gameState = 'gameover';
+        finalScoreEl.textContent = String(score);
+        finalMetaEl.textContent = `Попаданий: ${hitsCount} · Промахов: ${missesCount} · Шаров на ёлках: ${ornamentsCount}`;
 
-      function drawSpeechBubble() {
-        if (!activeBubble || activeBubble.timer <= 0) return;
-        const alpha = Math.min(1, activeBubble.timer * 2.4);
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.font = '800 12.5px Inter, sans-serif';
-        const wText = ctx.measureText(activeBubble.text).width;
-        const bw = Math.min(W - 24, Math.max(120, wText + 26));
-        const bh = 38;
-        const bx = Math.max(bw / 2 + 12, Math.min(W - bw / 2 - 12, sx(activeBubble.nx)));
-        const by = Math.max(bh + 56, sy(activeBubble.ny));
-
-        ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#6d28d9';
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.roundRect(bx - bw / 2, by - bh, bw, bh, 14);
-        ctx.fill(); ctx.stroke();
-
-        ctx.beginPath();
-        ctx.moveTo(bx - 10, by); ctx.lineTo(bx - 16, by + 10); ctx.lineTo(bx + 2, by);
-        ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = '#1e1b4b';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(activeBubble.text, bx, by - bh / 2);
-        ctx.restore();
-      }
-
-      function drawCameraSplats() {
-        for (const sp of cameraSplats) {
-          const alpha = Math.max(0, 1 - Math.pow(sp.life / sp.maxLife, 1.8)) * 0.88;
-          ctx.save();
-          ctx.translate(sp.x, sp.y + sp.slide);
-          ctx.globalAlpha = alpha;
-          for (const b of sp.blobs) {
-            const g = ctx.createRadialGradient(b.ox - b.r * 0.2, b.oy - b.r * 0.2, b.r * 0.1, b.ox, b.oy, b.r);
-            g.addColorStop(0, 'rgba(255,255,255,0.96)');
-            g.addColorStop(0.75, 'rgba(226,232,240,0.88)');
-            g.addColorStop(1, 'rgba(196,181,253,0.1)');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(b.ox, b.oy, b.r, 0, Math.PI * 2); ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-
-      function showBubble(nx, ny, text, dur = 2.2) {
-        activeBubble = { nx, ny, text, timer: dur };
-      }
-
-      // ============================================================
-      // 7. ЛОГИКА СНЕГОВИКА, БРОСКОВ И ПОПАДАНИЙ
-      // ============================================================
-      function pickNextPattern() {
-        const list = ['glide', 'diag', 'zigzag', 'trapezoid'];
-        sm.pattern = list[Math.floor(Math.random() * list.length)];
-        sm.patternTime = 0;
-        sm.patternDur = 2.5 + Math.random() * 1.8;
-        sm.startX = sm.x;
-        sm.startY = sm.y;
-        sm.targetX = 0.25 + Math.random() * 0.50;
-        sm.targetY = 0.57 + Math.random() * 0.27;
-      }
-
-      function updateSnowman(dt) {
-        if (sm.surprised > 0) sm.surprised -= dt;
-        if (sm.hitBoostTimer > 0) sm.hitBoostTimer -= dt;
-        sm.squash += (1 - sm.squash) * Math.min(1, dt * 10);
-
-        if (sm.pauseTimer > 0) {
-          sm.pauseTimer -= dt;
-        } else {
-          sm.nextPauseIn -= dt;
-          if (sm.nextPauseIn <= 0) {
-            sm.pauseTimer = 0.32 + Math.random() * 0.5;
-            sm.nextPauseIn = 2.2 + Math.random() * 2.6;
-          }
-
-          const boostMult = sm.hitBoostTimer > 0 ? 1.55 : 1.0;
-          const speedMult = (1.1 + Math.min(0.65, bonuses / 550)) * boostMult;
-          sm.patternTime += dt * speedMult;
-          const p = Math.min(1, sm.patternTime / sm.patternDur);
-          const prevX = sm.x;
-
-          if (sm.pattern === 'zigzag') {
-            sm.x = sm.startX + (sm.targetX - sm.startX) * p + Math.sin(p * Math.PI * 4) * 0.075;
-            sm.y = sm.startY + (sm.targetY - sm.startY) * p;
-          } else if (sm.pattern === 'diag') {
-            sm.x = sm.startX + (sm.targetX - sm.startX) * p;
-            sm.y = sm.startY + (sm.targetY - sm.startY) * p;
-          } else if (sm.pattern === 'trapezoid') {
-            if (p < 0.25) {
-              const k = p / 0.25; sm.x = sm.startX + k * 0.07; sm.y = sm.startY - k * 0.11;
-            } else if (p < 0.75) {
-              const k = (p - 0.25) / 0.5;
-              sm.x = (sm.startX + 0.07) + (sm.targetX - sm.startX - 0.14) * k;
-              sm.y = sm.startY - 0.11;
-            } else {
-              const k = (p - 0.75) / 0.25;
-              sm.x = (sm.targetX - 0.07) + k * 0.07; sm.y = (sm.startY - 0.11) + k * 0.11;
-            }
-          } else {
-            sm.x = sm.startX + (sm.targetX - sm.startX) * p;
-            sm.y = sm.startY + Math.sin(p * Math.PI) * 0.095;
-          }
-
-          sm.x = Math.max(0.24, Math.min(0.76, sm.x));
-          sm.y = Math.max(0.57, Math.min(0.84, sm.y));
-          if (Math.abs(sm.x - prevX) > 0.0005) sm.facing = sm.x >= prevX ? 1 : -1;
-          sm.walkPhase += dt * 7.8 * speedMult;
-
-          if (sm.jumpY <= 4) {
-            footprintTimer -= dt;
-            if (footprintTimer <= 0) {
-              footprintTimer = 0.24;
-              const sideOffset = (Math.sin(sm.walkPhase) > 0 ? 1 : -1) * 0.014;
-              const sc = getSnowmanMetrics().scale;
-              footprints.push({ nx: sm.x + sideOffset, ny: sm.y + 0.006, rx: 9 * sc, ry: 4 * sc, life: 0, maxLife: 3.5 });
-            }
-          }
-
-          if (p >= 1) pickNextPattern();
-        }
-
-        if (sm.jumpY > 0 || sm.jumpVy !== 0) {
-          sm.jumpVy -= 560 * dt;
-          sm.jumpY += sm.jumpVy * dt;
-          if (sm.jumpY <= 0) { sm.jumpY = 0; sm.jumpVy = 0; sm.squash = 0.84; }
-        } else if (Math.random() < dt * 0.30) {
-          sm.jumpVy = 265 + Math.random() * 90;
-        }
-
-        if (sm.bucketOff) {
-          sm.bucketTimer -= dt;
-          sm.bvy += 680 * dt;
-          sm.bx += sm.bvx * dt;
-          sm.by += sm.bvy * dt;
-          sm.brot += sm.bvrot * dt;
-          if (sm.bucketTimer <= 0) sm.bucketOff = false;
-        }
-      }
-
-      function addBonus(amount) {
-        bonuses = Math.min(CONFIG.maxBonuses, bonuses + amount);
-        updateHUD();
-        if (bonuses >= CONFIG.maxBonuses && gameState === 'playing') endRound();
-      }
-
-      function spawnParticles(x, y, color, count = 10) {
-        for (let i = 0; i < count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const sp = 55 + Math.random() * 140;
-          particles.push({
-            x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp - 45,
-            r: 2.5 + Math.random() * 3.5, color, life: 0, maxLife: 0.45 + Math.random() * 0.25
-          });
-        }
-      }
-
-      function addPopup(x, y, text, color = '#fff', size = 20) {
-        popups.push({ x, y, text, color, size, life: 0, maxLife: 0.95 });
-      }
-
-      function attachOrnament(tr, x, y) {
-        tr.shake = 1.0;
-        tr.ornaments.push({
-          dx: (x - sx(tr.cx)) / stageSize,
-          dy: (y - sy(tr.baseY)) / stageSize,
-          r: 7 + Math.random() * 4.5,
-          color: ORNAMENT_COLORS[ornamentCount % ORNAMENT_COLORS.length]
+        priceTableBody.innerHTML = '';
+        CONFIG.prices.forEach(item => {
+          const finalPrice = Math.max(0, item.price - score);
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${item.classes} занятий</td>
+            <td class="price-old">${item.price.toLocaleString('ru-RU')} ₽</td>
+            <td class="price-new">${finalPrice.toLocaleString('ru-RU')} ₽</td>
+          `;
+          priceTableBody.appendChild(tr);
         });
-        ornamentCount++;
-        sfxOrnamentChime();
-        spawnParticles(x, y, '#fde047', 12);
-        addPopup(x, y - 14, '+1 🎄', '#fbbf24', 20);
-        addBonus(1);
+
+        gameOverOverlay.classList.remove('hidden');
       }
 
-      function triggerReturnSnowball() {
-        if (incomingSnowball) return;
-        const m = getSnowmanMetrics();
-        incomingSnowball = { sx: m.cx, sy: m.cy - m.h * 0.52, t: 0, dur: 0.44 };
-        showBubble(sm.x, sm.y - 0.24, pick(LINES_COUNTER), 1.8);
-        sfxThrow();
-      }
-
-      function registerEasterEggHit(nx, ny, line) {
-        easterEggHits++;
-        if (easterEggHits % 3 === 0) {
-          dedPorchTimer = 4.5;
-          sfxDedPorch();
-          showBubble(0.41, 0.34, pick(LINES_DED_PORCH), 4.2);
-        } else {
-          showBubble(nx, ny, line, 2.2);
-        }
-      }
-
+      // =====================================================
+      // УПРАВЛЕНИЕ И БРОСКИ
+      // =====================================================
       function throwSnowball(tx, ty) {
         if (gameState !== 'playing') return;
-        if (cooldown > 0) {
-          reticleEl.classList.remove('pulse');
-          void reticleEl.offsetWidth;
-          reticleEl.classList.add('pulse');
-          return;
-        }
-        cooldown = CONFIG.cooldownSec;
+        if (reloadTimer > 0) return;
 
-        if (isTouch) {
-          const ring = document.createElement('div');
-          ring.className = 'tap-ring';
-          ring.style.left = `${tx}px`;
-          ring.style.top = `${ty}px`;
-          document.body.appendChild(ring);
-          setTimeout(() => ring.remove(), 440);
-        }
+        reloadTimer = CONFIG.reloadTime;
+        playSound('throw');
 
-        const startX = W * 0.5 + (tx - W * 0.5) * 0.14;
-        const startY = H + 20;
-        snowballs.push({ sx: startX, sy: startY, tx, ty, t: 0, dur: 0.36, trail: [] });
-        sfxThrow();
-      }
-
-      function resolveImpact(x, y) {
-        const m = getSnowmanMetrics();
-        const halfW = 54 * m.scale;
-        const armW = 94 * m.scale;
-        const topY = m.cy - 208 * m.scale;
-        const headCutoffY = m.cy - 142 * m.scale;
-        const armTopY = m.cy - 152 * m.scale;
-        const armBotY = m.cy - 88 * m.scale;
-
-        // 1. Голова / ведро (+5)
-        if (Math.abs(x - m.cx) <= halfW * 0.85 && y >= topY - 12 && y <= headCutoffY) {
-          headHits++;
-          sm.squash = 0.78; sm.surprised = 0.75; sm.hitBoostTimer = 1.25;
-          pickNextPattern();
-          if (!sm.bucketOff) {
-            sm.bucketOff = true; sm.bucketTimer = 2.2;
-            sm.bx = m.cx; sm.by = topY + 24 * m.scale;
-            sm.bvx = (Math.random() > 0.5 ? 1 : -1) * 185;
-            sm.bvy = -270; sm.brot = 0; sm.bvrot = (Math.random() > 0.5 ? 1 : -1) * 11;
-          }
-          sfxBucketClang();
-          spawnParticles(x, y, '#fbbf24', 16);
-          addPopup(x, y - 16, '+5 🪣 Голова!', '#fde047', 22);
-          addBonus(5);
-          if (Math.random() < 0.22 && gameState === 'playing') setTimeout(() => { if (gameState === 'playing') triggerReturnSnowball(); }, 180);
-          return;
-        }
-
-        // 2. Рука (+3)
-        if (Math.abs(x - m.cx) > halfW * 0.85 && Math.abs(x - m.cx) <= armW && y >= armTopY && y <= armBotY) {
-          armHits++;
-          sm.squash = 0.82; sm.hitBoostTimer = 1.25;
-          pickNextPattern();
-          sfxCrunch();
-          spawnParticles(x, y, '#c4b5fd', 12);
-          addPopup(x, y - 14, '+3 Рука!', '#e9d5ff', 20);
-          addBonus(3);
-          const nearest = Math.abs(x - sx(trees[0].cx)) < Math.abs(x - sx(trees[1].cx)) ? trees[0] : trees[1];
-          attachOrnament(nearest, sx(nearest.cx) + (Math.random() - 0.5) * nearest.w * stageSize * 0.4, sy(nearest.baseY) - nearest.h * stageSize * (0.28 + Math.random() * 0.46));
-          if (Math.random() < 0.22 && gameState === 'playing') setTimeout(() => { if (gameState === 'playing') triggerReturnSnowball(); }, 180);
-          return;
-        }
-
-        // 3. Тело (+3)
-        if (Math.abs(x - m.cx) <= halfW && y > headCutoffY && y <= m.cy + 10) {
-          bodyHits++;
-          sm.squash = 0.78; sm.surprised = 0.7; sm.hitBoostTimer = 1.25;
-          pickNextPattern();
-          sfxCrunch();
-          spawnParticles(x, y, '#ffffff', 12);
-          addPopup(x, y - 14, '+3 Тело!', '#ffffff', 20);
-          addBonus(3);
-          if (Math.random() < 0.42) {
-            const nearest = Math.abs(x - sx(trees[0].cx)) < Math.abs(x - sx(trees[1].cx)) ? trees[0] : trees[1];
-            attachOrnament(nearest, sx(nearest.cx) + (Math.random() - 0.5) * nearest.w * stageSize * 0.42, sy(nearest.baseY) - nearest.h * stageSize * (0.28 + Math.random() * 0.46));
-          }
-          if (Math.random() < 0.22 && gameState === 'playing') setTimeout(() => { if (gameState === 'playing') triggerReturnSnowball(); }, 180);
-          return;
-        }
-
-        // 4. Две передние ели (+1 и шар)
-        for (const tr of trees) {
-          const cx = sx(tr.cx), by = sy(tr.baseY);
-          if (Math.abs(x - cx) <= tr.w * stageSize * 0.48 && y <= by && y >= by - tr.h * stageSize) {
-            attachOrnament(tr, x, y);
-            return;
-          }
-        }
-
-        // 5. Пасхалка: изба/окно
-        if (Math.abs(x - sx(cabinZone.cx)) <= cabinZone.rw * stageSize && Math.abs(y - sy(cabinZone.cy)) <= cabinZone.rh * stageSize) {
-          sfxWoodenThud();
-          spawnParticles(x, y, '#fde047', 10);
-          registerEasterEggHit(cabinZone.cx, cabinZone.cy - 0.14, pick(LINES_SANTA_WINDOW));
-          return;
-        }
-
-        // 6. Пасхалка: олени
-        if (Math.abs(x - sx(reindeerZone.cx)) <= reindeerZone.rw * stageSize && Math.abs(y - sy(reindeerZone.cy)) <= reindeerZone.rh * stageSize) {
-          sleighShake = 1.0;
-          sfxJingleBells();
-          spawnParticles(x, y, '#fbbf24', 12);
-          registerEasterEggHit(reindeerZone.cx, reindeerZone.cy - 0.11, pick(LINES_REINDEER));
-          return;
-        }
-
-        // 7. Пасхалка: сани
-        if (Math.abs(x - sx(sleighZone.cx)) <= sleighZone.rw * stageSize && Math.abs(y - sy(sleighZone.cy)) <= sleighZone.rh * stageSize) {
-          sleighShake = 0.7;
-          sfxWoodenThud(); sfxJingleBells();
-          spawnParticles(x, y, '#fbbf24', 10);
-          registerEasterEggHit(sleighZone.cx, sleighZone.cy - 0.11, pick(LINES_SLEIGH));
-          return;
-        }
-
-        // 8. Промах в снег (−1 сердце)
-        missCount++;
-        hearts = Math.max(0, hearts - 1);
-        sfxCrunch();
-        spawnParticles(x, y, '#fca5a5', 8);
-        addPopup(x, y - 10, '−1 ❤️', '#fca5a5', 18);
-        updateHUD();
-        if (hearts <= 0) endRound();
-      }
-
-      // ============================================================
-      // 8. HUD, ИТОГИ, КОПИРОВАНИЕ ДЛЯ ВК И МОДАЛКА ФАЙЛОВ
-      // ============================================================
-      function updateHUD() {
-        document.getElementById('hud-bonus').textContent = `Бонусы: ${bonuses}`;
-        document.getElementById('hud-hearts').textContent = `❤️ ${hearts}`;
-        document.getElementById('hud-trees').textContent = `🎄 ${ornamentCount}`;
-        document.getElementById('hud-player-sub').textContent = playerName ? `${playerName} · до ${CONFIG.promoDeadline}` : `Акция до ${CONFIG.promoDeadline}`;
-      }
-
-      function showToast(msg) {
-        toastEl.textContent = msg;
-        toastEl.classList.add('show');
-        setTimeout(() => toastEl.classList.remove('show'), 2200);
-      }
-
-      function resetRound() {
-        hearts = CONFIG.maxLives;
-        bonuses = 0; headHits = 0; bodyHits = 0; armHits = 0; ornamentCount = 0; missCount = 0;
-        easterEggHits = 0; dedPorchTimer = 0;
-        cooldown = 0; activeBubble = null; sleighShake = 0; screenShake = 0;
-        incomingSnowball = null; cameraSplats.length = 0; footprints.length = 0;
-        snowballs.length = 0; particles.length = 0; popups.length = 0;
-        trees.forEach(t => { t.ornaments.length = 0; t.shake = 0; });
-        sm.x = 0.5; sm.y = 0.72; sm.jumpY = 0; sm.jumpVy = 0; sm.bucketOff = false; sm.hitBoostTimer = 0;
-        pickNextPattern();
-        updateHUD();
-      }
-
-      function endRound() {
-        gameState = 'ended';
-        document.body.classList.add('modal-open');
-        document.getElementById('pause-overlay').classList.add('hidden');
-        document.getElementById('end-title').textContent = `${playerName || 'Гостья'}, отличная игра!`;
-        document.getElementById('end-subtitle').innerHTML = `Набрано <b>${bonuses}</b> бонусов`;
-        document.getElementById('stat-head').textContent = headHits;
-        document.getElementById('stat-body').textContent = bodyHits + armHits;
-        document.getElementById('stat-orn').textContent = ornamentCount;
-        document.getElementById('stat-miss').textContent = missCount;
-
-        const fmt = v => v.toLocaleString('ru-RU') + ' ₽';
-        document.getElementById('price-tbody').innerHTML = MEMBERSHIPS.map(m => {
-          const finalPrice = Math.max(0, m.price - bonuses);
-          return `<tr>
-            <td class="py-1.5 px-2.5 font-semibold text-[#1e1b4b]">${m.name}</td>
-            <td class="py-1.5 px-2.5 text-right">
-              <span class="font-black text-[#4b2382]">${fmt(finalPrice)}</span>
-              ${bonuses > 0 ? `<span class="text-[10.5px] text-gray-400 line-through ml-1">${fmt(m.price)}</span>` : ''}
-            </td>
-          </tr>`;
-        }).join('');
-
-        document.getElementById('end-overlay').classList.remove('hidden');
-      }
-
-      function copyResultForVK() {
-        const text = `Привет, студия РЕСУРС! Я ${playerName || 'игрок'}, набрала ${bonuses} бонусов в игре «РЕСУРС · Снежки» (акция до ${CONFIG.promoDeadline}). Голова/ведро: ${headHits}, тело/рука: ${bodyHits + armHits}, шары на ёлках: ${ornamentCount}. Прошу начислить бонусы!`;
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        try {
-          document.execCommand('copy');
-          showToast('Результат скопирован для ВК! 💜');
-        } catch (e) {
-          showToast('Не удалось скопировать автоматически');
-        }
-        ta.remove();
-      }
-
-      function updateAssetStatuses() {
-        document.getElementById('status-bg').textContent = bgImg ? 'загружен ✓' : 'встроенный';
-        document.getElementById('status-sm').textContent = snowmanRawImg ? 'загружен ✓' : 'встроенный';
-        document.getElementById('status-bk').textContent = bucketRawImg ? 'загружено ✓' : 'встроенное';
-        document.getElementById('status-dm').textContent = dedRawImg ? 'загружен ✓' : 'встроенный';
-      }
-
-      function handleFileForSlot(file, slot) {
-        if (!file || !file.type.startsWith('image/')) return;
-        const url = URL.createObjectURL(file);
-        loadImageFromSrc(url, (img) => {
-          if (slot === 'bg') bgImg = img;
-          else if (slot === 'sm') { snowmanRawImg = img; rebuildSprites(); }
-          else if (slot === 'bk') { bucketRawImg = img; rebuildSprites(); }
-          else if (slot === 'dm') { dedRawImg = img; rebuildSprites(); }
-          else if (slot === 'lg') { applyLogoSrc(url); document.getElementById('status-lg').textContent = 'загружен ✓'; }
-          updateAssetStatuses();
-          showToast('Файл загружен в сцену!');
+        snowballs.push({
+          startX: viewW / 2,
+          startY: viewH + 24,
+          targetX: tx,
+          targetY: ty,
+          t: 0,
+          duration: 0.34,
+          trail: []
         });
       }
 
-      // UI Events
-      document.getElementById('player-name-input').value = playerName;
+      function resolveSnowballHit(sb) {
+        const tx = sb.targetX;
+        const ty = sb.targetY;
+        const nx = toNormX(tx);
+        const ny = toNormY(ty);
 
-      document.getElementById('btn-start').addEventListener('click', () => {
-        ensureAudio();
-        playerName = document.getElementById('player-name-input').value.trim();
-        localStorage.setItem('resurs_snow_player', playerName);
-        resetRound();
-        gameState = 'playing';
-        document.getElementById('start-overlay').classList.add('hidden');
-        document.body.classList.remove('modal-open');
-      });
+        const m = getSnowmanMetrics();
+        const headCenterY = m.y - m.h * 0.78;
+        const bodyCenterY = m.y - m.h * 0.36;
 
-      document.getElementById('btn-sound').addEventListener('click', (e) => {
-        soundOn = !soundOn;
-        e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
-      });
+        const distHead = Math.hypot(tx - m.x, ty - headCenterY);
+        const distBody = Math.hypot(tx - m.x, ty - bodyCenterY);
+        const distLeftArm = Math.hypot(tx - (m.x - m.w * 0.42), ty - (m.y - m.h * 0.52));
+        const distRightArm = Math.hypot(tx - (m.x + m.w * 0.42), ty - (m.y - m.h * 0.52));
 
-      document.getElementById('btn-pause').addEventListener('click', () => {
-        if (gameState !== 'playing') return;
-        gameState = 'paused';
-        document.body.classList.add('modal-open');
-        document.getElementById('pause-overlay').classList.remove('hidden');
-      });
+        let hitSnowman = false;
 
-      document.getElementById('btn-resume').addEventListener('click', () => {
-        gameState = 'playing';
-        document.body.classList.remove('modal-open');
-        document.getElementById('pause-overlay').classList.add('hidden');
-      });
+        if (distHead < m.w * 0.38) {
+          // Голова / ведро: +5
+          hitSnowman = true;
+          hitsCount++;
+          addScore(5);
+          snowman.hitFlash = 0.25;
+          snowman.boostTimer = 1.4;
+          spawnParticles(tx, ty, '#ffffff', 16, 150);
+          addFloatingText(tx, ty - 18, '+5', '#fbbf24', 24);
 
-      document.getElementById('btn-finish-now').addEventListener('click', endRound);
-      document.getElementById('btn-copy-vk').addEventListener('click', copyResultForVK);
-      document.getElementById('btn-play-again').addEventListener('click', () => {
-        resetRound();
-        gameState = 'playing';
-        document.getElementById('end-overlay').classList.add('hidden');
-        document.body.classList.remove('modal-open');
-      });
+          if (!snowman.bucketOff) {
+            snowman.bucketOff = true;
+            snowman.bucketTimer = 2.6;
+            flyingBucket = {
+              x: m.x,
+              y: headCenterY - m.h * 0.14,
+              vx: (Math.random() > 0.5 ? 1 : -1) * (120 + Math.random() * 70),
+              vy: -260 - Math.random() * 60,
+              rot: 0,
+              vrot: (Math.random() > 0.5 ? 1 : -1) * 9,
+              life: 1.6
+            };
+            playSound('bucket');
+          } else {
+            playSound('hit');
+          }
 
-      // Модалка файлов
-      const assetOverlay = document.getElementById('asset-overlay');
-      const closeAssets = () => {
-        assetOverlay.classList.add('hidden');
-        if (gameState === 'playing') document.body.classList.remove('modal-open');
-      };
-      document.getElementById('btn-assets').addEventListener('click', () => {
-        assetOverlay.classList.remove('hidden');
-        document.body.classList.add('modal-open');
-      });
-      document.getElementById('btn-close-assets').addEventListener('click', closeAssets);
-      document.getElementById('btn-done-assets').addEventListener('click', closeAssets);
-      document.getElementById('input-bg').addEventListener('change', e => handleFileForSlot(e.target.files[0], 'bg'));
-      document.getElementById('input-sm').addEventListener('change', e => handleFileForSlot(e.target.files[0], 'sm'));
-      document.getElementById('input-bk').addEventListener('change', e => handleFileForSlot(e.target.files[0], 'bk'));
-      document.getElementById('input-dm').addEventListener('change', e => handleFileForSlot(e.target.files[0], 'dm'));
-      document.getElementById('input-lg').addEventListener('change', e => handleFileForSlot(e.target.files[0], 'lg'));
-      document.getElementById('chk-chroma').addEventListener('change', e => { chromaEnabled = e.target.checked; rebuildSprites(); });
-      document.getElementById('rng-chroma').addEventListener('input', e => { chromaThreshold = parseInt(e.target.value, 10); rebuildSprites(); });
-      document.getElementById('btn-reset-assets').addEventListener('click', () => {
-        bgImg = null; snowmanRawImg = null; snowmanSprite = null; bucketRawImg = null; bucketSprite = null; dedRawImg = null; dedSprite = null;
-        updateAssetStatuses();
-        document.getElementById('status-lg').textContent = 'favicon.png';
-        showToast('Возвращена встроенная графика');
-      });
+          // Рикошет шара на ближайшую ёлку
+          attachOrnament(nx < 0.5 ? 'left' : 'right');
+          addScore(1);
 
-      const dropZone = document.getElementById('drop-zone');
-      dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragover'); });
-      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
-      dropZone.addEventListener('drop', e => {
-        e.preventDefault(); dropZone.classList.remove('dragover');
-        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (!f) return;
-        const name = f.name.toLowerCase();
-        if (name.includes('snow') || name.includes('снеговик')) handleFileForSlot(f, 'sm');
-        else if (name.includes('bucket') || name.includes('ведро')) handleFileForSlot(f, 'bk');
-        else if (name.includes('ded') || name.includes('moroz') || name.includes('дед')) handleFileForSlot(f, 'dm');
-        else if (name.includes('logo') || name.includes('favicon') || name.includes('лого')) handleFileForSlot(f, 'lg');
-        else handleFileForSlot(f, 'bg');
-      });
+          if (Math.random() < 0.24) triggerCounterAttack();
+        } else if (distBody < m.w * 0.44 || distLeftArm < m.w * 0.26 || distRightArm < m.w * 0.26) {
+          // Тело или рука: +3
+          hitSnowman = true;
+          hitsCount++;
+          addScore(3);
+          snowman.hitFlash = 0.22;
+          snowman.boostTimer = 1.1;
+          spawnParticles(tx, ty, '#e0f2fe', 12, 130);
+          addFloatingText(tx, ty - 14, '+3', '#34d399', 22);
+          playSound('hit');
 
-      window.addEventListener('pointermove', (e) => {
-        if (e.pointerType === 'mouse') {
-          reticleEl.style.left = `${e.clientX}px`;
-          reticleEl.style.top = `${e.clientY}px`;
+          // Рикошет на ёлку (+1)
+          attachOrnament(nx < 0.5 ? 'left' : 'right');
+          addScore(1);
+
+          if (Math.random() < 0.20) triggerCounterAttack();
         }
+
+        if (hitSnowman) {
+          pickNextSnowmanTarget();
+          return;
+        }
+
+        // Проверяем прямое попадание в две передние ёлки
+        if (isInZone(nx, ny, ZONES.leftTree)) {
+          attachOrnament('left', nx, ny);
+          addScore(1);
+          spawnParticles(tx, ty, '#fde68a', 10, 95);
+          addFloatingText(tx, ty - 12, '+1', '#a78bfa', 18);
+          return;
+        }
+        if (isInZone(nx, ny, ZONES.rightTree)) {
+          attachOrnament('right', nx, ny);
+          addScore(1);
+          spawnParticles(tx, ty, '#fde68a', 10, 95);
+          addFloatingText(tx, ty - 12, '+1', '#a78bfa', 18);
+          return;
+        }
+
+        // Пасхалки на фоне (не отнимают жизнь, но веселят)
+        if (isInZone(nx, ny, ZONES.reindeer)) {
+          spawnParticles(tx, ty, '#ffffff', 8, 80);
+          triggerBgEasterEgg('reindeer', nx, ny);
+          return;
+        }
+        if (isInZone(nx, ny, ZONES.sleigh)) {
+          spawnParticles(tx, ty, '#ffffff', 8, 80);
+          triggerBgEasterEgg('sleigh', nx, ny);
+          return;
+        }
+        if (isInZone(nx, ny, ZONES.cabin)) {
+          spawnParticles(tx, ty, '#ffffff', 8, 80);
+          triggerBgEasterEgg('cabin', nx, ny);
+          return;
+        }
+
+        // Обычный промах
+        missesCount++;
+        hearts = Math.max(0, hearts - 1);
+        updateHud();
+        spawnParticles(tx, ty, '#cbd5e1', 9, 75);
+        addFloatingText(tx, ty - 10, 'Мимо!', '#fb7185', 18);
+
+        if (hearts <= 0) {
+          setTimeout(finishGame, 420);
+        }
+      }
+
+      canvas.addEventListener('pointermove', (e) => {
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
       });
 
       canvas.addEventListener('pointerdown', (e) => {
         if (gameState !== 'playing') return;
+        pointer.x = e.clientX;
+        pointer.y = e.clientY;
+        pointer.active = true;
         throwSnowball(e.clientX, e.clientY);
       });
 
-      // ============================================================
-      // 9. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ
-      // ============================================================
-      let lastTs = performance.now();
-      let time = 0;
+      startBtn.addEventListener('click', startGame);
+      playAgainBtn.addEventListener('click', startGame);
+      restartFromPauseBtn.addEventListener('click', startGame);
 
-      function loop(ts) {
-        requestAnimationFrame(loop);
-        const dt = Math.min((ts - lastTs) / 1000, 0.05);
-        lastTs = ts;
-        time += dt;
-
-        if (gameState !== 'paused') {
-          if (cooldown > 0) {
-            cooldown = Math.max(0, cooldown - dt);
-            const frac = 1 - cooldown / CONFIG.cooldownSec;
-            reticleArc.setAttribute('stroke-dashoffset', (RETICLE_CIRC * (1 - frac)).toFixed(1));
-            if (isTouch) {
-              mobileCdWrap.classList.add('active');
-              mobileCdBar.style.width = `${(frac * 100).toFixed(0)}%`;
-            }
-          } else {
-            reticleArc.setAttribute('stroke-dashoffset', '0');
-            if (isTouch) mobileCdWrap.classList.remove('active');
-          }
-
-          if (activeBubble) { activeBubble.timer -= dt; if (activeBubble.timer <= 0) activeBubble = null; }
-          if (sleighShake > 0) sleighShake = Math.max(0, sleighShake - dt * 2.4);
-          if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 3.8);
-          if (dedPorchTimer > 0) dedPorchTimer = Math.max(0, dedPorchTimer - dt);
-          for (const tr of trees) tr.shake = Math.max(0, tr.shake - dt * 2.6);
-
-          if (gameState === 'playing' || gameState === 'menu') updateSnowman(dt);
-
-          for (let i = footprints.length - 1; i >= 0; i--) {
-            footprints[i].life += dt;
-            if (footprints[i].life >= footprints[i].maxLife) footprints.splice(i, 1);
-          }
-
-          for (let li = 0; li < snowLayers.length; li++) {
-            for (const f of snowLayers[li]) {
-              f.y += f.speed * dt;
-              f.x += Math.sin(time * (0.7 + li * 0.25) + f.drift) * (0.008 + li * 0.007) * dt;
-              if (f.y > 1.04) { f.y = -0.04; f.x = Math.random(); }
-            }
-          }
-
-          for (let i = snowballs.length - 1; i >= 0; i--) {
-            const sb = snowballs[i];
-            sb.t += dt;
-            const p = Math.min(1, sb.t / sb.dur);
-            const x = sb.sx + (sb.tx - sb.sx) * p;
-            const y = sb.sy + (sb.ty - sb.sy) * p - Math.sin(p * Math.PI) * 72;
-            const r = 18 - p * 9;
-            sb.trail.push({ x, y, r });
-            if (sb.trail.length > 8) sb.trail.shift();
-            if (p >= 1) {
-              resolveImpact(sb.tx, sb.ty);
-              snowballs.splice(i, 1);
-            }
-          }
-
-          if (incomingSnowball) {
-            incomingSnowball.t += dt;
-            if (incomingSnowball.t >= incomingSnowball.dur) {
-              const cx = W * (0.38 + Math.random() * 0.24);
-              const cy = H * (0.38 + Math.random() * 0.24);
-              const baseR = Math.min(W, H) * 0.12;
-              const blobs = Array.from({ length: 7 }, (_, i) => {
-                const a = (i / 7) * Math.PI * 2;
-                const d = i === 0 ? 0 : baseR * (0.42 + Math.random() * 0.35);
-                return { ox: Math.cos(a) * d, oy: Math.sin(a) * d, r: baseR * (i === 0 ? 0.72 : 0.38 + Math.random() * 0.22) };
-              });
-              cameraSplats.push({ x: cx, y: cy, slide: 0, life: 0, maxLife: 1.65, blobs });
-              screenShake = 1.0;
-              sfxCameraSplat();
-              incomingSnowball = null;
-            }
-          }
-
-          for (let i = cameraSplats.length - 1; i >= 0; i--) {
-            cameraSplats[i].life += dt;
-            cameraSplats[i].slide += (26 + cameraSplats[i].life * 22) * dt;
-            if (cameraSplats[i].life >= cameraSplats[i].maxLife) cameraSplats.splice(i, 1);
-          }
-
-          for (let i = particles.length - 1; i >= 0; i--) {
-            const pt = particles[i];
-            pt.life += dt;
-            if (pt.life >= pt.maxLife) { particles.splice(i, 1); continue; }
-            pt.vy += 280 * dt;
-            pt.x += pt.vx * dt; pt.y += pt.vy * dt;
-          }
-
-          for (let i = popups.length - 1; i >= 0; i--) {
-            const pp = popups[i];
-            pp.life += dt;
-            pp.y -= 42 * dt;
-            if (pp.life >= pp.maxLife) popups.splice(i, 1);
-          }
+      pauseBtn.addEventListener('click', () => {
+        if (gameState === 'playing') {
+          gameState = 'paused';
+          pauseOverlay.classList.remove('hidden');
+        } else if (gameState === 'paused') {
+          gameState = 'playing';
+          pauseOverlay.classList.add('hidden');
         }
+      });
 
-        // Отрисовка
-        ctx.clearRect(0, 0, W, H);
+      resumeBtn.addEventListener('click', () => {
+        if (gameState === 'paused') {
+          gameState = 'playing';
+          pauseOverlay.classList.add('hidden');
+        }
+      });
+
+      copyVkBtn.addEventListener('click', () => {
+        const name = (playerNameInput.value.trim() || 'Гость');
+        const text = `Привет! Я (${name}) сыграл(а) в «Новогодние Снежки» от студии ${CONFIG.studioName} и набрал(а) ${score} бонусов (попаданий: ${hitsCount}, шаров на ёлках: ${ornamentsCount}). Прошу начислить бонусы на абонемент (${CONFIG.deadlineText})!`;
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => {
+            copyStatus.textContent = 'Результат скопирован! Вставьте его в сообщения сообщества ВК.';
+          }).catch(() => fallbackCopy(text));
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          copyStatus.textContent = 'Результат скопирован! Вставьте его в сообщения сообщества ВК.';
+        } catch (e) {
+          copyStatus.textContent = 'Не удалось скопировать автоматически. Выделите и скопируйте результат вручную.';
+        }
+        document.body.removeChild(ta);
+      }
+
+      // =====================================================
+      // ОТРИСОВКА (FALLBACK-СЦЕНА + СПРАЙТЫ)
+      // =====================================================
+      function drawFallbackBackground() {
+        const g = ctx.createLinearGradient(0, 0, 0, viewH);
+        g.addColorStop(0, '#0f0b29');
+        g.addColorStop(0.45, '#2b1b59');
+        g.addColorStop(0.62, '#d8d4f2');
+        g.addColorStop(1, '#eef2ff');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, viewW, viewH);
+
+        // Северное сияние
         ctx.save();
-        if (screenShake > 0) {
-          const mag = screenShake * 10;
-          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-        }
-
-        drawBackground(time);
-        drawDedMorozOnPorch(time);
-        drawPlacedOrnaments();
-        drawFootprints();
-        drawSnowman(time);
-        drawSpeechBubble();
-
-        for (const sb of snowballs) {
-          for (let k = 0; k < sb.trail.length; k++) {
-            const tr = sb.trail[k];
-            ctx.fillStyle = `rgba(196,181,253,${((k + 1) / sb.trail.length * 0.45).toFixed(2)})`;
-            ctx.beginPath(); ctx.arc(tr.x, tr.y, tr.r * 0.55, 0, Math.PI * 2); ctx.fill();
-          }
-          const last = sb.trail[sb.trail.length - 1];
-          if (last) {
-            const g = ctx.createRadialGradient(last.x - last.r * 0.3, last.y - last.r * 0.3, last.r * 0.1, last.x, last.y, last.r);
-            g.addColorStop(0, '#ffffff'); g.addColorStop(0.8, '#e0e7ff'); g.addColorStop(1, '#8b5cf6');
-            ctx.fillStyle = g;
-            ctx.beginPath(); ctx.arc(last.x, last.y, last.r, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-
-        if (incomingSnowball) {
-          const p = Math.min(1, incomingSnowball.t / incomingSnowball.dur);
-          const x = incomingSnowball.sx + (W * 0.5 - incomingSnowball.sx) * p;
-          const y = incomingSnowball.sy + (H * 0.48 - incomingSnowball.sy) * p - Math.sin(p * Math.PI) * 34;
-          const r = 12 + Math.pow(p, 1.8) * Math.min(W, H) * 0.16;
-          const g = ctx.createRadialGradient(x - r * 0.25, y - r * 0.25, r * 0.1, x, y, r);
-          g.addColorStop(0, '#ffffff'); g.addColorStop(0.75, '#e2e8f0'); g.addColorStop(1, '#a855f7');
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
-        }
-
-        for (const pt of particles) {
-          ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);
-          ctx.fillStyle = pt.color;
-          ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        for (const layer of snowLayers) {
-          for (const f of layer) {
-            ctx.fillStyle = `rgba(255,255,255,${f.alpha})`;
-            ctx.beginPath(); ctx.arc(f.x * W, f.y * H, f.r, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-
-        ctx.textAlign = 'center';
-        for (const pp of popups) {
-          ctx.globalAlpha = Math.max(0, 1 - pp.life / pp.maxLife);
-          ctx.font = `900 ${pp.size}px Inter, sans-serif`;
-          ctx.lineWidth = 4;
-          ctx.strokeStyle = 'rgba(18,13,38,0.85)';
-          ctx.strokeText(pp.text, pp.x, pp.y);
-          ctx.fillStyle = pp.color;
-          ctx.fillText(pp.text, pp.x, pp.y);
-        }
-        ctx.globalAlpha = 1;
-
-        drawCameraSplats();
+        ctx.globalAlpha = 0.32;
+        const aurora = ctx.createLinearGradient(0, viewH * 0.08, viewW, viewH * 0.34);
+        aurora.addColorStop(0, '#8b5cf6');
+        aurora.addColorStop(0.5, '#34d399');
+        aurora.addColorStop(1, '#a78bfa');
+        ctx.fillStyle = aurora;
+        ctx.beginPath();
+        ctx.ellipse(viewW * 0.5, viewH * 0.2, viewW * 0.45, viewH * 0.09, -0.1, 0, Math.PI * 2);
+        ctx.fill();
         ctx.restore();
       }
 
-      window.onload = function () {
-        updateHUD();
-        updateAssetStatuses();
-        pickNextPattern();
+      function drawSnowmanSprite(m) {
+        ctx.save();
+
+        // Контактная тень на снегу
+        const jumpFactor = Math.max(0.35, 1 - snowman.jumpY / 140);
+        ctx.fillStyle = `rgba(30, 27, 75, ${0.28 * jumpFactor})`;
+        ctx.beginPath();
+        ctx.ellipse(m.x, m.groundY, m.w * 0.36 * jumpFactor, m.w * 0.1 * jumpFactor, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const tilt = Math.sin(snowman.wobble) * 0.08;
+        ctx.translate(m.x, m.y);
+        ctx.rotate(tilt);
+
+        if (snowman.hitFlash > 0) {
+          ctx.filter = 'brightness(1.35)';
+        }
+
+        if (assets.snowman) {
+          const img = assets.snowman;
+          const iw = img.width || img.naturalWidth;
+          const ih = img.height || img.naturalHeight;
+          const ratio = iw / ih;
+          const drawH = m.h;
+          const drawW = drawH * ratio;
+          ctx.drawImage(img, -drawW / 2, -drawH, drawW, drawH);
+        } else {
+          // Аккуратный векторный резерв
+          ctx.fillStyle = '#f8fafc';
+          ctx.strokeStyle = '#cbd5e1';
+          ctx.lineWidth = 2;
+
+          ctx.beginPath();
+          ctx.arc(0, -m.h * 0.22, m.w * 0.34, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, -m.h * 0.52, m.w * 0.26, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(0, -m.h * 0.78, m.w * 0.20, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+
+          // Шарф
+          ctx.fillStyle = '#7c3aed';
+          ctx.fillRect(-m.w * 0.22, -m.h * 0.66, m.w * 0.44, m.h * 0.07);
+
+          // Морковка
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(0, -m.h * 0.79);
+          ctx.lineTo(m.w * 0.22, -m.h * 0.76);
+          ctx.lineTo(0, -m.h * 0.74);
+          ctx.closePath();
+          ctx.fill();
+
+          if (!snowman.bucketOff) {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-m.w * 0.16, -m.h * 1.02, m.w * 0.32, m.h * 0.16);
+          }
+        }
+
+        ctx.restore();
+      }
+
+      function drawDedMoroz(time) {
+        if (!dedMoroz.visible) return;
+        const x = toScreenX(0.42);
+        const y = toScreenY(0.55);
+        const h = sceneRect.h * 0.20;
+
+        ctx.save();
+        if (assets.dedMoroz) {
+          const img = assets.dedMoroz;
+          const ratio = (img.width || img.naturalWidth) / (img.height || img.naturalHeight);
+          const w = h * ratio;
+          ctx.drawImage(img, x - w / 2, y - h, w, h);
+        } else {
+          ctx.fillStyle = '#dc2626';
+          ctx.fillRect(x - h * 0.2, y - h * 0.7, h * 0.4, h * 0.7);
+          ctx.fillStyle = '#fde68a';
+          ctx.beginPath();
+          ctx.arc(x, y - h * 0.82, h * 0.14, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Облачко с репликой Деда Мороза
+        drawBubbleAt(x, y - h - 18, dedMoroz.text, '#fef3c7', '#92400e');
+      }
+
+      function drawBubbleAt(x, y, text, bg = 'rgba(255,255,255,0.95)', border = '#a78bfa') {
+        ctx.save();
+        ctx.font = '700 13px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        const maxW = Math.min(260, viewW - 40);
+        const words = text.split(' ');
+        const lines = [];
+        let line = '';
+        for (const w of words) {
+          const test = line ? line + ' ' + w : w;
+          if (ctx.measureText(test).width > maxW - 22 && line) {
+            lines.push(line);
+            line = w;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+
+        const padX = 12;
+        const padY = 8;
+        const lh = 17;
+        const bw = Math.max(...lines.map(l => ctx.measureText(l).width)) + padX * 2;
+        const bh = lines.length * lh + padY * 2;
+
+        let bx = Math.max(12, Math.min(viewW - bw - 12, x - bw / 2));
+        let by = Math.max(58, y - bh);
+
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 2;
+        roundRect(ctx, bx, by, bw, bh, 12);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b4b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        lines.forEach((l, i) => {
+          ctx.fillText(l, bx + bw / 2, by + padY + i * lh);
+        });
+        ctx.restore();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      // =====================================================
+      // ГЛАВНЫЙ ЦИКЛ
+      // =====================================================
+      let lastTime = performance.now();
+
+      function update(dt) {
+        // Снег падает всегда
+        for (const s of snowLayers) {
+          s.y += (s.speed * dt) / viewH;
+          s.x += (Math.sin(performance.now() * 0.001 + s.phase) * 14 + s.drift) * dt / viewW;
+          if (s.y > 1.05) { s.y = -0.05; s.x = Math.random(); }
+          if (s.x > 1.05) s.x = -0.05;
+          if (s.x < -0.05) s.x = 1.05;
+        }
+
+        if (gameState !== 'playing') return;
+
+        // Перезарядка
+        if (reloadTimer > 0) {
+          reloadTimer = Math.max(0, reloadTimer - dt);
+          reloadWrap.classList.add('active');
+          reloadFill.style.transform = `scaleX(${1 - reloadTimer / CONFIG.reloadTime})`;
+        } else {
+          reloadWrap.classList.remove('active');
+        }
+
+        // Тряска камеры
+        if (shakeTime > 0) {
+          shakeTime = Math.max(0, shakeTime - dt);
+        }
+
+        // Движение снеговика (зигзаги, паузы, прыжки)
+        snowman.wobble += dt * (snowman.boostTimer > 0 ? 11 : 6.5);
+        if (snowman.hitFlash > 0) snowman.hitFlash = Math.max(0, snowman.hitFlash - dt);
+        if (snowman.boostTimer > 0) snowman.boostTimer = Math.max(0, snowman.boostTimer - dt);
+
+        if (snowman.bucketOff) {
+          snowman.bucketTimer -= dt;
+          if (snowman.bucketTimer <= 0) snowman.bucketOff = false;
+        }
+
+        if (snowman.pauseTimer > 0) {
+          snowman.pauseTimer -= dt;
+        } else {
+          const dx = snowman.targetNx - snowman.nx;
+          const dy = snowman.targetNy - snowman.ny;
+          const dist = Math.hypot(dx, dy);
+          const spd = snowman.speed * (snowman.boostTimer > 0 ? 1.65 : 1);
+
+          if (dist < 0.025) {
+            if (Math.random() < 0.35) {
+              snowman.pauseTimer = 0.25 + Math.random() * 0.45;
+            }
+            pickNextSnowmanTarget();
+          } else {
+            snowman.nx += (dx / dist) * spd * dt;
+            snowman.ny += (dy / dist) * spd * dt;
+          }
+        }
+
+        // Прыжки снеговика
+        snowman.jumpCooldown -= dt;
+        if (snowman.jumpCooldown <= 0 && snowman.jumpY <= 0.1) {
+          snowman.jumpVel = 240 + Math.random() * 140;
+          snowman.jumpCooldown = 2.0 + Math.random() * 2.5;
+        }
+        if (snowman.jumpY > 0 || snowman.jumpVel !== 0) {
+          snowman.jumpY += snowman.jumpVel * dt;
+          snowman.jumpVel -= 780 * dt;
+          if (snowman.jumpY <= 0) {
+            snowman.jumpY = 0;
+            snowman.jumpVel = 0;
+          }
+        }
+
+        // Следы на снегу
+        snowman.trackTimer -= dt;
+        if (snowman.trackTimer <= 0 && snowman.jumpY < 8) {
+          tracks.push({
+            nx: snowman.nx,
+            ny: snowman.ny,
+            life: 3.6,
+            maxLife: 3.6
+          });
+          snowman.trackTimer = 0.14;
+        }
+        for (let i = tracks.length - 1; i >= 0; i--) {
+          tracks[i].life -= dt;
+          if (tracks[i].life <= 0) tracks.splice(i, 1);
+        }
+
+        // Снежки игрока
+        for (let i = snowballs.length - 1; i >= 0; i--) {
+          const sb = snowballs[i];
+          sb.t += dt / sb.duration;
+          const p = Math.min(1, sb.t);
+          const curX = sb.startX + (sb.targetX - sb.startX) * p;
+          const arc = Math.sin(p * Math.PI) * 90;
+          const curY = sb.startY + (sb.targetY - sb.startY) * p - arc;
+          sb.trail.push({ x: curX, y: curY, r: 16 * (1 - p * 0.55) });
+          if (sb.trail.length > 8) sb.trail.shift();
+
+          if (sb.t >= 1) {
+            resolveSnowballHit(sb);
+            snowballs.splice(i, 1);
+          }
+        }
+
+        // Летящее ведро
+        if (flyingBucket) {
+          flyingBucket.x += flyingBucket.vx * dt;
+          flyingBucket.y += flyingBucket.vy * dt;
+          flyingBucket.vy += 680 * dt;
+          flyingBucket.rot += flyingBucket.vrot * dt;
+          flyingBucket.life -= dt;
+          if (flyingBucket.life <= 0) flyingBucket = null;
+        }
+
+        // Ответный снежок в камеру
+        if (incomingSnowball) {
+          incomingSnowball.t += dt / incomingSnowball.duration;
+          if (incomingSnowball.t >= 1) {
+            incomingSnowball = null;
+            playSound('splat');
+            shakeTime = 0.25;
+            shakeIntensity = 9;
+            cameraSplat = {
+              x: viewW * (0.42 + Math.random() * 0.16),
+              y: viewH * (0.38 + Math.random() * 0.16),
+              life: 2.0,
+              maxLife: 2.0,
+              drift: 0
+            };
+          }
+        }
+
+        if (cameraSplat) {
+          cameraSplat.life -= dt;
+          cameraSplat.drift += dt * 18;
+          if (cameraSplat.life <= 0) cameraSplat = null;
+        }
+
+        // Дед Мороз на крыльце
+        if (dedMoroz.visible) {
+          dedMoroz.timer -= dt;
+          if (dedMoroz.timer <= 0) dedMoroz.visible = false;
+        }
+
+        // Частицы
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 280 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        // Всплывающие очки
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 48 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        // Облачка реплик
+        for (let i = speechBubbles.length - 1; i >= 0; i--) {
+          speechBubbles[i].life -= dt;
+          if (speechBubbles[i].life <= 0) speechBubbles.splice(i, 1);
+        }
+      }
+
+      function render(now) {
+        ctx.save();
+
+        if (shakeTime > 0) {
+          const s = shakeIntensity * (shakeTime / 0.25);
+          ctx.translate((Math.random() - 0.5) * s, (Math.random() - 0.5) * s);
+        }
+
+        // 1. Фон
+        if (assets.bg) {
+          ctx.drawImage(assets.bg, sceneRect.x, sceneRect.y, sceneRect.w, sceneRect.h);
+        } else {
+          drawFallbackBackground();
+        }
+
+        // 2. Шары на 2 передних ёлках
+        for (const o of ornaments) {
+          const ox = toScreenX(o.nx);
+          const oy = toScreenY(o.ny);
+          const r = o.r * sceneRect.w * (1 + Math.sin(now * 0.004 + o.phase) * 0.06);
+          ctx.save();
+          ctx.fillStyle = o.color;
+          ctx.shadowColor = o.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(ox, oy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,0.65)';
+          ctx.beginPath();
+          ctx.arc(ox - r * 0.3, oy - r * 0.3, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Дед Мороз на крыльце
+        drawDedMoroz(now);
+
+        // 4. Следы на снегу
+        for (const tr of tracks) {
+          const alpha = (tr.life / tr.maxLife) * 0.32;
+          ctx.fillStyle = `rgba(99, 102, 241, ${alpha})`;
+          ctx.beginPath();
+          ctx.ellipse(toScreenX(tr.nx), toScreenY(tr.ny), sceneRect.w * 0.018, sceneRect.h * 0.006, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 5. Снеговик
+        const m = getSnowmanMetrics();
+        drawSnowmanSprite(m);
+
+        // 6. Летящее ведро
+        if (flyingBucket) {
+          ctx.save();
+          ctx.translate(flyingBucket.x, flyingBucket.y);
+          ctx.rotate(flyingBucket.rot);
+          if (assets.bucket) {
+            const bw = m.w * 0.42;
+            const ratio = (assets.bucket.width || assets.bucket.naturalWidth) / (assets.bucket.height || assets.bucket.naturalHeight);
+            ctx.drawImage(assets.bucket, -bw / 2, -bw / ratio / 2, bw, bw / ratio);
+          } else {
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(-16, -14, 32, 28);
+          }
+          ctx.restore();
+        }
+
+        // 7. Снежки игрока
+        for (const sb of snowballs) {
+          for (let i = 0; i < sb.trail.length; i++) {
+            const tr = sb.trail[i];
+            const a = (i + 1) / sb.trail.length;
+            ctx.fillStyle = `rgba(255,255,255,${a * 0.45})`;
+            ctx.beginPath();
+            ctx.arc(tr.x, tr.y, tr.r * 0.72, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          const head = sb.trail[sb.trail.length - 1];
+          if (head) {
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.arc(head.x, head.y, head.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 8. Частицы
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // 9. Трёхслойный пушистый снег
+        for (const s of snowLayers) {
+          ctx.fillStyle = `rgba(255,255,255,${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x * viewW, s.y * viewH, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 10. Всплывающие очки
+        for (const ft of floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = `900 ${ft.size}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(15, 10, 29, 0.8)';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        // 11. Облачка реплик
+        for (const b of speechBubbles) {
+          drawBubbleAt(toScreenX(b.nx), toScreenY(b.ny), b.text);
+        }
+
+        // 12. Ответный снежок в камеру
+        if (incomingSnowball) {
+          const p = Math.min(1, incomingSnowball.t);
+          const x = incomingSnowball.startX + (viewW / 2 - incomingSnowball.startX) * p;
+          const y = incomingSnowball.startY + (viewH / 2 - incomingSnowball.startY) * p;
+          const r = 10 + p * p * Math.min(viewW, viewH) * 0.24;
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 13. Снежная клякса на стекле
+        if (cameraSplat) {
+          const alpha = Math.min(1, cameraSplat.life / 0.8) * 0.85;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = '#f8fafc';
+          const sx = cameraSplat.x;
+          const sy = cameraSplat.y + cameraSplat.drift;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 48, 0, Math.PI * 2);
+          ctx.arc(sx - 34, sy + 18, 22, 0, Math.PI * 2);
+          ctx.arc(sx + 32, sy - 14, 24, 0, Math.PI * 2);
+          ctx.arc(sx + 14, sy + 36, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 14. Круговой индикатор прицела (на ПК)
+        if (gameState === 'playing' && pointer.active && window.matchMedia('(pointer: fine)').matches) {
+          ctx.save();
+          ctx.strokeStyle = reloadTimer > 0 ? 'rgba(251,191,36,0.75)' : 'rgba(167,139,250,0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(pointer.x, pointer.y, 16, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (reloadTimer > 0) {
+            const frac = 1 - reloadTimer / CONFIG.reloadTime;
+            ctx.strokeStyle = '#34d399';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(pointer.x, pointer.y, 21, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+            ctx.stroke();
+          }
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render(now);
         requestAnimationFrame(loop);
-      };
+      }
+
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>
