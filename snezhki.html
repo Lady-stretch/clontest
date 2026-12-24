@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+  <!-- Инструкция сброса кеша браузера -->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
+
   <script type="text/javascript">
   // --- Yandex.Metrika counter ---
   (function(m,e,t,r,i,k,a){
@@ -33,7 +38,76 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>РЕСУРС · Новогодние Снежки</title>
+  <meta name="description" content="Бесплатная новогодняя игра от студии РЕСУРС в Сыктывкаре. Попадайте в снеговика, сбивайте ведро, наряжайте ёлки и переводите очки в бонусы на абонемент до 14 января." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://resurs-stretch.ru/snezhki.html" />
+  <meta name="theme-color" content="#140f24" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Новогодние Снежки — бесплатная игра от студии РЕСУРС" />
+  <meta property="og:description" content="Бесплатная новогодняя игра от студии РЕСУРС в Сыктывкаре. Попадайте в снеговика, сбивайте ведро, наряжайте ёлки и переводите очки в бонусы на абонемент до 14 января." />
+  <meta property="og:url" content="https://resurs-stretch.ru/snezhki.html" />
+  <meta property="og:image" content="https://resurs-stretch.ru/bg-night.jpg" />
+  <meta property="og:site_name" content="РЕСУРС" />
+  <meta property="og:locale" content="ru_RU" />
+  <meta property="og:image:alt" content="Новогодние Снежки — бесплатная игра от студии РЕСУРС" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Новогодние Снежки — бесплатная игра от студии РЕСУРС" />
+  <meta name="twitter:description" content="Бесплатная новогодняя игра от студии РЕСУРС в Сыктывкаре. Попадайте в снеговика, сбивайте ведро, наряжайте ёлки и переводите очки в бонусы на абонемент до 14 января." />
+  <meta name="twitter:image" content="https://resurs-stretch.ru/bg-night.jpg" />
+
   <link rel="icon" type="image/png" href="./favicon.png" />
+  <link rel="apple-touch-icon" href="./favicon.png" />
+
+  <!-- Микроразметка: игра и хлебные крошки -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "VideoGame",
+        "@id": "https://resurs-stretch.ru/snezhki.html#game",
+        "name": "Новогодние Снежки — бесплатная игра от студии РЕСУРС",
+        "description": "Бесплатная новогодняя игра от студии РЕСУРС в Сыктывкаре. Попадайте в снеговика, сбивайте ведро, наряжайте ёлки и переводите очки в бонусы на абонемент до 14 января.",
+        "url": "https://resurs-stretch.ru/snezhki.html",
+        "image": "https://resurs-stretch.ru/bg-night.jpg",
+        "inLanguage": "ru-RU",
+        "genre": "Arcade",
+        "gamePlatform": "Web Browser",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "RUB",
+          "url": "https://resurs-stretch.ru/snezhki.html"
+        },
+        "publisher": {
+          "@id": "https://resurs-stretch.ru/#business"
+        }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Главная",
+            "item": "https://resurs-stretch.ru/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Новогодние Снежки",
+            "item": "https://resurs-stretch.ru/snezhki.html"
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
   <style>
     :root {
       --bg-dark: #140f24;
@@ -344,6 +418,17 @@
       margin-bottom: 2px;
     }
 
+    .rule-item-wide {
+      grid-column: 1 / -1;
+      text-align: center;
+      background: rgba(251, 113, 133, 0.1);
+      border-color: rgba(251, 113, 133, 0.32);
+    }
+
+    .rule-item-wide strong {
+      color: var(--danger);
+    }
+
     .name-group {
       margin-bottom: 14px;
       text-align: left;
@@ -405,6 +490,17 @@
       color: #fff;
       margin-top: 10px;
       box-shadow: 0 8px 20px rgba(0, 119, 255, 0.35);
+    }
+
+    .btn-share {
+      background: rgba(167, 139, 250, 0.16);
+      color: #f5f3ff;
+      margin-top: 10px;
+      border: 1px solid rgba(196, 181, 253, 0.48);
+    }
+
+    .btn-share:hover {
+      filter: brightness(1.12);
     }
 
     .btn-secondary {
@@ -583,6 +679,7 @@
           <div class="rule-item"><strong>+3 бонуса</strong>Тело или рука снеговика</div>
           <div class="rule-item"><strong>+1 бонус</strong>Шар на ёлку (до 100 на каждую)</div>
           <div class="rule-item"><strong>7 сердечек</strong>Промах забирает одну жизнь</div>
+          <div class="rule-item rule-item-wide"><strong>+1 ❤️ за каждые 50 очков</strong>Возвращается, если потеряли сердечко</div>
         </div>
 
         <div class="name-group">
@@ -630,6 +727,7 @@
 
         <button id="copyVkBtn" class="btn btn-vk" type="button">📋 Скопировать лучший результат для ВК</button>
         <div class="rule-note">Бонусы не суммируются: 1 лучший результат действует на 1 абонемент. Можно играть снова, чтобы улучшить счёт!</div>
+        <button id="shareFriendBtn" class="btn btn-share" type="button">💜 Поделиться с подругой</button>
         <div id="copyStatus" class="copy-status"></div>
         <button id="playAgainBtn" class="btn btn-primary" type="button">Сыграть ещё раз</button>
       </div>
@@ -650,6 +748,7 @@
         snowmanUrl: './snowman.png',
         bucketUrl: './bucket.png',
         dedMorozUrl: './ded-moroz.png',
+        shareUrl: 'https://resurs-stretch.ru/snezhki.html?utm_source=share&utm_medium=friend',
 
         maxHearts: 7,
         bonusHeartStep: 50,      // За каждые 50 очков возвращается +1 сердечко
@@ -703,6 +802,16 @@
         }
       };
 
+      // Безопасная отправка целей в Яндекс.Метрику
+      function reachGoal(goalName, params) {
+        try {
+          if (typeof window.ym === 'function') {
+            if (params) window.ym(108177329, 'reachGoal', goalName, params);
+            else window.ym(108177329, 'reachGoal', goalName);
+          }
+        } catch (e) {}
+      }
+
       // =====================================================
       // ЭЛЕМЕНТЫ ИНТЕРФЕЙСА
       // =====================================================
@@ -727,6 +836,7 @@
       const restartFromPauseBtn = document.getElementById('restartFromPauseBtn');
       const playAgainBtn = document.getElementById('playAgainBtn');
       const copyVkBtn = document.getElementById('copyVkBtn');
+      const shareFriendBtn = document.getElementById('shareFriendBtn');
       const copyStatus = document.getElementById('copyStatus');
 
       const finalScoreEl = document.getElementById('finalScore');
@@ -746,10 +856,11 @@
       } catch (e) {}
 
       // =====================================================
-      // ЗВУКИ (Web Audio API)
+      // ЗВУКИ (Web Audio API с разблокировкой на мобильных)
       // =====================================================
       let audioCtx = null;
       let soundEnabled = true;
+      let audioUnlocked = false;
 
       function ensureAudio() {
         if (!soundEnabled) return null;
@@ -757,11 +868,37 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
+        if (!audioCtx) return null;
+        if (audioCtx.state === 'suspended' || audioCtx.state === 'interrupted') {
           audioCtx.resume().catch(() => {});
         }
         return audioCtx;
       }
+
+      function unlockAudio() {
+        if (!soundEnabled) return;
+        const ac = ensureAudio();
+        if (!ac) return;
+        if (audioUnlocked && ac.state === 'running') return;
+        try {
+          const buffer = ac.createBuffer(1, 1, 22050);
+          const source = ac.createBufferSource();
+          source.buffer = buffer;
+          source.connect(ac.destination);
+          source.start(0);
+          if (ac.state === 'running') {
+            audioUnlocked = true;
+          } else if (typeof ac.resume === 'function') {
+            ac.resume().then(() => {
+              if (ac.state === 'running') audioUnlocked = true;
+            }).catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      window.addEventListener('touchstart', unlockAudio, { passive: true });
+      window.addEventListener('pointerdown', unlockAudio, { passive: true });
+      window.addEventListener('click', unlockAudio, { passive: true });
 
       function playSound(type) {
         const ac = ensureAudio();
@@ -869,6 +1006,7 @@
       soundBtn.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) unlockAudio();
       });
 
       // =====================================================
@@ -952,8 +1090,8 @@
         img.src = url;
       }
 
-      loadImage(CONFIG.bgUrl, (res) => { assets.bg = res; }, false);
-      loadImage(CONFIG.bgMobileUrl, (res) => { assets.bgMobile = res; }, false);
+      loadImage(CONFIG.bgUrl, (res) => { assets.bg = res; resize(); }, false);
+      loadImage(CONFIG.bgMobileUrl, (res) => { assets.bgMobile = res; resize(); }, false);
       loadImage(CONFIG.snowmanUrl, (res) => { assets.snowman = res; }, true);
       loadImage(CONFIG.bucketUrl, (res) => { assets.bucket = res; }, true);
       loadImage(CONFIG.dedMorozUrl, (res) => { assets.dedMoroz = res; }, true);
@@ -1103,10 +1241,26 @@
         canvas.height = Math.floor(viewH * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        if (isMobilePortrait) {
-          // Cover для вертикального фона 9:16
+        const activeBg = getActiveBgImage();
+        if (activeBg) {
+          // Cover по реальному соотношению сторон загруженного фона
+          const imgW = activeBg.naturalWidth || activeBg.width;
+          const imgH = activeBg.naturalHeight || activeBg.height;
+          const targetRatio = (imgW && imgH) ? (imgW / imgH) : (isMobilePortrait ? 9 / 16 : 1);
+          const screenRatio = viewW / Math.max(1, viewH);
+          if (screenRatio > targetRatio) {
+            sceneRect.w = viewW;
+            sceneRect.h = viewW / targetRatio;
+          } else {
+            sceneRect.h = viewH;
+            sceneRect.w = viewH * targetRatio;
+          }
+          sceneRect.x = (viewW - sceneRect.w) / 2;
+          sceneRect.y = (viewH - sceneRect.h) / 2;
+        } else if (isMobilePortrait) {
+          // Резервный cover для вертикального фона 9:16 до загрузки картинки
           const targetRatio = 9 / 16;
-          const screenRatio = viewW / viewH;
+          const screenRatio = viewW / Math.max(1, viewH);
           if (screenRatio > targetRatio) {
             sceneRect.w = viewW;
             sceneRect.h = viewW / targetRatio;
@@ -1117,7 +1271,7 @@
           sceneRect.x = (viewW - sceneRect.w) / 2;
           sceneRect.y = (viewH - sceneRect.h) / 2;
         } else {
-          // Cover для квадратного фона 1:1
+          // Резервный cover для квадратного фона 1:1 до загрузки картинки
           const size = Math.max(viewW, viewH);
           sceneRect.w = size;
           sceneRect.h = size;
@@ -1342,12 +1496,13 @@
         try {
           if (nameVal) localStorage.setItem('resurs_snezhki_name', nameVal);
         } catch (e) {}
-        ensureAudio();
+        unlockAudio();
         resetGame();
         gameState = 'playing';
         startOverlay.classList.add('hidden');
         pauseOverlay.classList.add('hidden');
         gameOverOverlay.classList.add('hidden');
+        reachGoal('snezhki_start', { has_name: Boolean(nameVal) });
       }
 
       function finishGame() {
@@ -1378,6 +1533,13 @@
         });
 
         gameOverOverlay.classList.remove('hidden');
+        reachGoal('snezhki_finish', {
+          score: score,
+          best_score: bestScore,
+          hits: hitsCount,
+          misses: missesCount,
+          ornaments: ornamentsCount
+        });
       }
 
       // =====================================================
@@ -1387,6 +1549,7 @@
         if (gameState !== 'playing') return;
         if (reloadTimer > 0) return;
 
+        unlockAudio();
         reloadTimer = CONFIG.reloadTime;
         playSound('throw');
 
@@ -1566,21 +1729,17 @@
         }
       });
 
-      copyVkBtn.addEventListener('click', () => {
-        const name = (playerNameInput.value.trim() || 'Гость');
-        const bonusToSend = Math.max(score, bestScore);
-        const text = `Привет! Я (${name}) сыграл(а) в «Новогодние Снежки» от студии ${CONFIG.studioName}. Мой лучший результат: ${bonusToSend} бонусов (последний раунд: ${score}, попаданий: ${hitsCount}, шаров на ёлках: ${ornamentsCount}). Прошу применить бонусы на 1 абонемент (бонусы не суммируются, ${CONFIG.deadlineText})!`;
-
+      function copyTextToClipboard(text, successMsg, errorMsg) {
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => {
-            copyStatus.textContent = 'Результат скопирован! Вставьте его в сообщения сообщества ВК.';
-          }).catch(() => fallbackCopy(text));
+            copyStatus.textContent = successMsg;
+          }).catch(() => fallbackCopy(text, successMsg, errorMsg));
         } else {
-          fallbackCopy(text);
+          fallbackCopy(text, successMsg, errorMsg);
         }
-      });
+      }
 
-      function fallbackCopy(text) {
+      function fallbackCopy(text, successMsg, errorMsg) {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.style.position = 'fixed';
@@ -1589,12 +1748,59 @@
         ta.select();
         try {
           document.execCommand('copy');
-          copyStatus.textContent = 'Результат скопирован! Вставьте его в сообщения сообщества ВК.';
+          copyStatus.textContent = successMsg;
         } catch (e) {
-          copyStatus.textContent = 'Не удалось скопировать автоматически. Выделите и скопируйте результат вручную.';
+          copyStatus.textContent = errorMsg;
         }
         document.body.removeChild(ta);
       }
+
+      copyVkBtn.addEventListener('click', () => {
+        const name = (playerNameInput.value.trim() || 'Гость');
+        const bonusToSend = Math.max(score, bestScore);
+        const text = `Привет! Я (${name}) сыграл(а) в «Новогодние Снежки» от студии ${CONFIG.studioName}. Мой лучший результат: ${bonusToSend} бонусов (последний раунд: ${score}, попаданий: ${hitsCount}, шаров на ёлках: ${ornamentsCount}). Прошу применить бонусы на 1 абонемент (бонусы не суммируются, ${CONFIG.deadlineText})!`;
+
+        reachGoal('snezhki_copy_vk', { bonus: bonusToSend });
+
+        copyTextToClipboard(
+          text,
+          'Результат скопирован! Вставьте его в сообщения сообщества ВК.',
+          'Не удалось скопировать автоматически. Выделите и скопируйте результат вручную.'
+        );
+      });
+
+      shareFriendBtn.addEventListener('click', () => {
+        const bonusToSend = Math.max(score, bestScore);
+        const shareText = bonusToSend > 0
+          ? `Мой рекорд в «Новогодних Снежках» от студии ${CONFIG.studioName} — ${bonusToSend} бонусов! Сбивай ведро со снеговика, наряжай ёлки и забирай скидку на абонемент ${CONFIG.deadlineText}. Попробуешь побить мой результат?`
+          : `Попробуй бесплатную игру «Новогодние Снежки» от студии ${CONFIG.studioName}! Сбивай ведро со снеговика, наряжай ёлки и забирай скидку на абонемент ${CONFIG.deadlineText}.`;
+        const fullText = `${shareText}\n${CONFIG.shareUrl}`;
+
+        reachGoal('snezhki_share', { bonus: bonusToSend });
+
+        if (navigator.share) {
+          navigator.share({
+            title: `Новогодние Снежки — бесплатная игра от студии ${CONFIG.studioName}`,
+            text: shareText,
+            url: CONFIG.shareUrl
+          }).then(() => {
+            copyStatus.textContent = 'Спасибо, что поделились с подругой!';
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            copyTextToClipboard(
+              fullText,
+              'Приглашение для подруги скопировано! Отправьте его в ВК, Telegram или MAX.',
+              'Не удалось скопировать приглашение автоматически. Отправьте ссылку вручную: ' + CONFIG.shareUrl
+            );
+          });
+        } else {
+          copyTextToClipboard(
+            fullText,
+            'Приглашение для подруги скопировано! Отправьте его в ВК, Telegram или MAX.',
+            'Не удалось скопировать приглашение автоматически. Отправьте ссылку вручную: ' + CONFIG.shareUrl
+          );
+        }
+      });
 
       // =====================================================
       // ОТРИСОВКА (FALLBACK-СЦЕНА + СПРАЙТЫ)
