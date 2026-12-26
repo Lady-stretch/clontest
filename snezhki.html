@@ -1665,20 +1665,24 @@
           return;
         }
 
-        // Пасхалки на фоне (не отнимают жизнь, но веселят)
-        if (isInZone(nx, ny, Z.reindeer)) {
+        // Пасхалки на фоне (шутят и будят Деда Мороза, но считаются промахом)
+        let easterKind = null;
+        if (isInZone(nx, ny, Z.reindeer)) easterKind = 'reindeer';
+        else if (isInZone(nx, ny, Z.sleigh)) easterKind = 'sleigh';
+        else if (isInZone(nx, ny, Z.cabin)) easterKind = 'cabin';
+
+        if (easterKind) {
           spawnParticles(tx, ty, '#ffffff', 8, 80);
-          triggerBgEasterEgg('reindeer', nx, ny);
-          return;
-        }
-        if (isInZone(nx, ny, Z.sleigh)) {
-          spawnParticles(tx, ty, '#ffffff', 8, 80);
-          triggerBgEasterEgg('sleigh', nx, ny);
-          return;
-        }
-        if (isInZone(nx, ny, Z.cabin)) {
-          spawnParticles(tx, ty, '#ffffff', 8, 80);
-          triggerBgEasterEgg('cabin', nx, ny);
+          triggerBgEasterEgg(easterKind, nx, ny);
+
+          missesCount++;
+          hearts = Math.max(0, hearts - 1);
+          updateHud();
+          addFloatingText(tx, ty - 10, 'Мимо! -1 ❤️', '#fb7185', 18);
+
+          if (hearts <= 0) {
+            setTimeout(finishGame, 850);
+          }
           return;
         }
 
